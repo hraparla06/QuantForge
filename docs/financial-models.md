@@ -29,3 +29,24 @@ sudo apt-get install libsimdjson-dev libeigen3-dev
 With the build dependencies and Python venv in place, run `make test` and `make demo-risk` locally without dependency downloads. The demo commits no portfolio state and uses authored synthetic prices.
 
 Eigen is distributed primarily under MPL-2.0 and simdjson under Apache-2.0. Managed package installations supply their own license notices.
+
+## Correlated geometric Brownian motion
+
+Annual drift represents expected instantaneous growth of the asset price. For
+an observation interval of dt = 1 / periods per year, the log-price increment
+is (drift − variance / 2) × dt plus a normal shock with covariance scaled by dt.
+The portfolio buys fractional holdings at normalized prices of one and holds
+them through the horizon. Initial wealth scales all positions. Results are
+conditional on model inputs and are useful as scenarios.
+
+The covariance factor takes square roots only of positive pivots. A rank-deficient
+matrix is accepted only when the complete remaining residual fits within
+1e-12 times the largest absolute input entry. The rank and residual magnitude
+are returned. Materially asymmetric or indefinite matrices fail validation.
+Rank-zero covariance preserves zero volatility exactly.
+
+Philox4x32-10 uses seed words for the key and path, time step, and draw block for
+the counter. Two Box–Muller pairs per draw block map four open-interval uniforms
+to standard normals. The mapping is versioned as
+`philox4x32-10-box-muller-v1`. The integer known-answer vector is tested.
+Floating-point results can differ across compiler and math-library versions.

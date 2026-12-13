@@ -28,6 +28,12 @@ add_executable(quantforge-engine src/main.cpp src/risk_cli.cpp)
 target_link_libraries(quantforge-engine PRIVATE quantforge-risk simdjson::simdjson)
 set_target_properties(quantforge-engine PROPERTIES CXX_EXTENSIONS OFF)
 
+add_library(quantforge-simulation STATIC
+    src/random/philox.cpp src/simulation/covariance.cpp src/simulation/gbm.cpp)
+target_include_directories(quantforge-simulation PUBLIC include PRIVATE src/random)
+target_compile_features(quantforge-simulation PUBLIC cxx_std_20)
+set_target_properties(quantforge-simulation PROPERTIES CXX_EXTENSIONS OFF)
+
 include(CTest)
 if(BUILD_TESTING)
     add_test(NAME engine_version COMMAND "${CMAKE_COMMAND}"
@@ -36,4 +42,8 @@ if(BUILD_TESTING)
     add_executable(engine-risk-test tests/risk_test.cpp)
     target_link_libraries(engine-risk-test PRIVATE quantforge-risk)
     add_test(NAME engine_risk COMMAND engine-risk-test)
+    add_executable(engine-simulation-test tests/simulation_test.cpp)
+    target_include_directories(engine-simulation-test PRIVATE src/random)
+    target_link_libraries(engine-simulation-test PRIVATE quantforge-simulation)
+    add_test(NAME engine_simulation COMMAND engine-simulation-test)
 endif()
