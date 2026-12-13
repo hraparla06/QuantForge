@@ -18,3 +18,20 @@ The full local test suite and two demo runs passed on macOS arm64. The second de
 | Hosted CI, README rendering | Pending. The workflow has not run remotely and the README source was checked locally. |
 
 The branch, commits and remote were left untouched. Stage 1 is pending Stage 0 verification and approval.
+
+## Stage 1
+
+The serial risk library, versioned JSON CLI, independent Python reference, synthetic fixtures and risk demo are implemented. Go scheduling and Stage 2 are outside this change.
+
+| Check | Result |
+| --- | --- |
+| TDD red | Python import failed before implementation. Native analytical tests failed to link before the risk core existed. CLI tests failed against the version-only engine. Review regression cases reproduced numeric parity failures before fixes. |
+| CTest and Python/CLI | 2 CTest cases and 12 Python tests passed on macOS arm64. Tests cover binary64 conversion of large integers, duplicate and trailing JSON, cancellation in portfolio weights, signed tails and output preservation. |
+| Go and local checks | go vet, Go unit and race tests, Compose config, and shell syntax passed via make check and make test. |
+| Risk demo | make demo-risk produced build/risk-report.json using local inputs and installed dependencies, with no database or network dependency. A fresh source copy in a path containing spaces also passed no-DB bootstrap, check, test and demo-risk. |
+| UndefinedBehaviorSanitizer | Both CTest cases and the Python/CLI suite passed in a separate UBSan build. |
+| AddressSanitizer | The Apple Clang 15 runtime aborted during initialization. The same abort reproduced on a standalone empty main. |
+| Eigen build and CI | The Eigen branch is implemented but was not exercised because no Eigen development package was available. The forced-Eigen configure failed as expected, and CI is set to require Eigen. Hosted CI has not run. |
+| Stage 0 demo regression | The API rebuilt, but the workspace sandbox denied binding to loopback and connecting to Docker. Prior user-run Stage 0 demo results are recorded above. |
+
+Dependency choice differs from the proposed pinned-download bootstrap. The implementation uses system simdjson for JSON parsing and chooses Eigen for covariance when its CMake package is available. The scalar covariance fallback was verified with simdjson 4.2.4. CMake configures using installed packages and never fetches dependencies.

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "QuantForge risk request v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "instrument_ids", "dates", "prices", "weights",
+    "currency", "frequency", "missing_data_policy", "confidence", "horizon_periods"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "instrument_ids": {
+      "type": "array", "minItems": 1, "maxItems": 128, "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "dates": {
+      "type": "array", "minItems": 3,
+      "items": { "type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }
+    },
+    "prices": {
+      "type": "array", "minItems": 3,
+      "items": {
+        "type": "array", "minItems": 1, "maxItems": 128,
+        "items": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "weights": {
+      "type": "array", "minItems": 1, "maxItems": 128,
+      "items": { "type": "number", "minimum": 0 }
+    },
+    "currency": { "const": "USD" },
+    "frequency": { "const": "daily" },
+    "missing_data_policy": { "const": "reject" },
+    "confidence": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 },
+    "horizon_periods": { "const": 1 },
+    "annual_risk_free_rate": { "type": "number", "exclusiveMinimum": -1, "default": 0 }
+  },
+  "$comment": "Runtime validation enforces finite binary64 inputs, integer version and horizon tokens, aligned dimensions, valid ascending dates, and weights totaling one within 1e-10."
+}

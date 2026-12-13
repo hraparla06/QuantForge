@@ -1,4 +1,4 @@
-.PHONY: doctor bootstrap check test engine api test-integration demo
+.PHONY: doctor bootstrap check test engine api test-integration demo demo-risk
 
 export GOTOOLCHAIN := local
 export GOPROXY := off
@@ -21,7 +21,7 @@ check:
 	@if [ "$${QF_NATIVE_DB:-0}" != 1 ]; then docker compose config -q; fi
 
 engine:
-	cmake -S engine -B build/engine
+	cmake -S engine -B build/engine $(CMAKE_ARGS)
 	cmake --build build/engine
 
 api:
@@ -31,7 +31,7 @@ api:
 test: engine
 	ctest --test-dir build/engine --output-on-failure
 	cd backend && go test ./... && go test -race ./...
-	PYTHONPATH=research .venv/bin/python -m unittest discover -s research/tests -v
+	QF_TEST_ENGINE="$(CURDIR)/build/engine/quantforge-engine" PYTHONPATH=research .venv/bin/python -m unittest discover -s research/tests -v
 
 test-integration:
 	bash scripts/test-db.sh
@@ -39,3 +39,7 @@ test-integration:
 demo: engine api
 	bash scripts/smoke.sh
 	$(MAKE) test-integration
+
+demo-risk: engine
+	build/engine/quantforge-engine risk --input testdata/risk/one-asset.json --output build/risk-report.json
+	@echo "Risk report written to build/risk-report.json"

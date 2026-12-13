@@ -1,11 +1,11 @@
 # QuantForge
 
 QuantForge is a backend-first project for portfolio risk, paper accounting, historical
-replay, and evidence-backed financial research. The initial development setup provides build and smoke checks.
+replay, and evidence-backed financial research. The serial risk engine analyzes aligned local price data.
 
 ## Proposed architecture
 
-The diagram describes the target system. The initial implementation provides a Go liveness route, a C++ engine version command, a Python reference package and a baseline database migration.
+The diagram describes the target system. The serial risk CLI and Python reference run locally. The Go API currently serves liveness and the database has a baseline migration.
 
 ```mermaid
 flowchart TD
@@ -45,8 +45,9 @@ flowchart TD
 ## Local quickstart
 
 Use Go 1.27.4, Python 3.14.7, CMake 3.25+, a C++20 compiler, Make, curl,
-and Docker with Compose. [Native PostgreSQL setup](docs/architecture.md#native-postgresql)
-is available for local development.
+simdjson 3.6 or newer, and Docker with Compose. Install Eigen 3.4 or newer to enable
+the Eigen covariance path. See the [native dependency commands](docs/financial-models.md#build-and-run) and
+[native PostgreSQL setup](docs/architecture.md#native-postgresql).
 
 ```sh
 make doctor
@@ -54,16 +55,19 @@ make bootstrap
 make check
 make test
 make demo
+make demo-risk
 ```
 
 Bootstrap prepares the Python environment and fetches the PostgreSQL image.
 Subsequent checks use local tools and a cached image. The demo starts a temporary
 loopback API and runs the migration against a disposable PostgreSQL database.
 No market-data keys or model downloads are needed. See [verification status](docs/progress.md)
-for the checks exercised on the current machine.
+for the checks exercised on the current machine. `make demo-risk` writes a synthetic
+risk report to `build/risk-report.json` and needs neither a running database nor a model.
 
 ## Documentation
 
+- [Risk model, contract and native dependencies](docs/financial-models.md)
 - [Architecture and local setup](docs/architecture.md)
 - [Architecture decisions](docs/adr/)
 - [Data sources and rights](docs/data-sources.md)
