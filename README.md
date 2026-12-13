@@ -1,7 +1,7 @@
 # QuantForge
 
 QuantForge is a backend-first project for portfolio risk, paper accounting, historical
-replay, and evidence-backed financial research. The serial risk engine analyzes aligned local price data.
+replay, and evidence-backed financial research. The serial risk engine analyzes aligned local price data. The native simulation library runs correlated GBM and historical block bootstrap in parallel.
 
 ## Proposed architecture
 
@@ -67,6 +67,7 @@ risk report to `build/risk-report.json` and needs neither a running database nor
 
 ## Documentation
 
+- [Simulation benchmarks](docs/benchmarks.md)
 - [Risk model, contract and native dependencies](docs/financial-models.md)
 - [Architecture and local setup](docs/architecture.md)
 - [Architecture decisions](docs/adr/)

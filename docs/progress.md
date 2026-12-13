@@ -35,3 +35,23 @@ The serial risk library, versioned JSON CLI, independent Python reference, synth
 | Stage 0 demo regression | The API rebuilt, but the workspace sandbox denied binding to loopback and connecting to Docker. Prior user-run Stage 0 demo results are recorded above. |
 
 Dependency choice differs from the proposed pinned-download bootstrap. The implementation uses system simdjson for JSON parsing and chooses Eigen for covariance when its CMake package is available. The scalar covariance fallback was verified with simdjson 4.2.4. CMake configures using installed packages and never fetches dependencies.
+
+## Stage 2
+
+Implemented serial and bounded parallel correlated GBM, deterministic Philox and
+Box–Muller streams, moving-block bootstrap, paired portfolios, terminal loss
+statistics and optional path samples. The local benchmark covers the native
+library. Asynchronous Go submission and worker integration remain future work.
+
+- `make check`, `make test` and `make demo-risk` passed. Four native tests,
+  12 Python/CLI tests, and Go unit and race tests passed. Native tests cover
+  analytical one- and two-asset moments, covariance rank and invalidity,
+  worker-count determinism, bootstrap bounds, cancellation and extreme wealth scaling.
+- The four native tests passed under UBSan. ASan and TSan runtimes could not
+  start standalone probes in this session. ThreadSanitizer verification remains pending.
+- Independent review found extreme holding scaling, residual reporting,
+  cancellation-latching and benchmark output preservation issues. These were
+  corrected before the final runs.
+- [Benchmarks](benchmarks.md) records repeated Release builds and a completed
+  50-asset, 100,000-path, 252-step scale run. Apple Clang 15 used the joined
+  std::thread path. The std::jthread path and Stage 1 Eigen build remain unverified locally.

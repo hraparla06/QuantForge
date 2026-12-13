@@ -29,6 +29,24 @@ int main() {
     require_test(std::abs(result.mean_terminal_wealth - std::exp(0.1)) < 1e-14, "Zero-vol wealth");
     require_test(result.sampled_wealth[0].size() == 3, "Sample includes starting wealth");
 
+    input.annual_drift = {750};
+    input.initial_wealth = 1e-300;
+    input.steps = 1;
+    input.periods_per_year = 1;
+    result = simulate(input);
+    const double large_relative = std::exp(750 + std::log(input.initial_wealth));
+    require_test(std::abs(result.mean_terminal_wealth / large_relative - 1) < 1e-13,
+                 "Representable wealth with overflowing price relative");
+
+    input.annual_drift = {-750};
+    input.initial_wealth = 1e300;
+    result = simulate(input);
+    const double small_relative = std::exp(-750 + std::log(input.initial_wealth));
+    require_test(std::abs(result.mean_terminal_wealth / small_relative - 1) < 1e-13,
+                 "Representable wealth with underflowing price relative");
+
+    input.annual_drift = {0.1};
+    input.initial_wealth = 1;
     input.annual_covariance = {{0.04}};
     input.steps = 1;
     input.periods_per_year = 1;

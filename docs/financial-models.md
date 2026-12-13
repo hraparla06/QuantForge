@@ -50,3 +50,24 @@ the counter. Two Box–Muller pairs per draw block map four open-interval unifor
 to standard normals. The mapping is versioned as
 `philox4x32-10-box-muller-v1`. The integer known-answer vector is tested.
 Floating-point results can differ across compiler and math-library versions.
+
+### Parallel execution, bootstrap and paired comparisons
+
+The simulation library claims fixed chunks of 64 paths. Worker counts are capped
+by the requested count, available hardware threads, and total chunks.
+Philox coordinates and path-order aggregation make the results independent of
+which worker handled each chunk on the same build. Workers reuse price and normal
+scratch buffers. The standard path retains terminal outcomes and per-path
+maximum drawdown, plus at most 16 explicitly requested wealth trajectories.
+Tail statistics use all terminal losses. Cooperative cancellation is checked
+before work and between steps, and an observed request is latched until all
+threads join. Apple Clang without std::jthread uses explicitly joined std::thread.
+
+The historical alternative samples uniformly from overlapping, contiguous
+blocks of aligned simple returns. Each block stays within the data window and a
+final partial block uses only the observations required. Block draws use a
+separate counter domain and unbiased bounded sampling. Historical returns must
+be finite and greater than −100%. Supply historical returns and a block size, or
+annual drift and covariance. A comparison portfolio, when supplied, shares the
+same simulated asset prices, making its paired terminal wealth difference
+reproducible from the same seed.

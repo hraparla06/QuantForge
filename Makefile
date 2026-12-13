@@ -1,4 +1,4 @@
-.PHONY: doctor bootstrap check test engine api test-integration demo demo-risk
+.PHONY: doctor bootstrap check test engine api test-integration demo demo-risk benchmark
 
 export GOTOOLCHAIN := local
 export GOPROXY := off
@@ -43,3 +43,12 @@ demo: engine api
 demo-risk: engine
 	build/engine/quantforge-engine risk --input testdata/risk/one-asset.json --output build/risk-report.json
 	@echo "Risk report written to build/risk-report.json"
+
+BENCHMARK_PYTHON ?= python3
+BENCHMARK_ARGS ?=
+
+benchmark:
+	cmake -S engine -B build/benchmark -DCMAKE_BUILD_TYPE=Release $(CMAKE_ARGS)
+	cmake --build build/benchmark --target quantforge-simulation-benchmark
+	"$(BENCHMARK_PYTHON)" engine/benchmarks/benchmark.py --engine build/benchmark/quantforge-simulation-benchmark --output build/simulation-benchmark.json $(BENCHMARK_ARGS)
+	@echo "Benchmark data written to build/simulation-benchmark.json"

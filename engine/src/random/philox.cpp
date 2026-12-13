@@ -36,4 +36,19 @@ std::array<double, 4> normals(std::uint64_t seed, std::uint32_t path,
     return result;
 }
 
+std::uint32_t block_start(std::uint64_t seed, std::uint32_t path,
+                          std::uint32_t step, std::uint32_t choices) {
+    // Multiply-high bounded sampling with rejection removes modulo bias.
+    const std::uint32_t threshold = (0u - choices) % choices;
+    const std::array key{static_cast<std::uint32_t>(seed),
+                         static_cast<std::uint32_t>(seed >> 32)};
+    for (std::uint32_t attempt = 0;; ++attempt) {
+        const std::uint64_t mapped =
+            static_cast<std::uint64_t>(philox({path, step, attempt, 1}, key)[0]) * choices;
+        if (static_cast<std::uint32_t>(mapped) >= threshold) {
+            return static_cast<std::uint32_t>(mapped >> 32);
+        }
+    }
+}
+
 }  // namespace quantforge::detail

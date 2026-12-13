@@ -62,9 +62,11 @@ CovarianceFactor factor_covariance(const std::vector<std::vector<double>>& covar
     }
     for (std::size_t i = 0; i < n; ++i) {
         for (std::size_t j = 0; j < n; ++j) {
-            factor.residual = std::max(factor.residual,
-                std::max(std::abs(residual[i][j]),
-                         std::abs(covariance[i][j] - covariance[j][i]) / 2));
+            double error = covariance[i][j];
+            for (std::size_t k = 0; k < factor.rank; ++k) {
+                error = std::fma(-factor.rows[i][k], factor.rows[j][k], error);
+            }
+            factor.residual = std::max(factor.residual, std::abs(error));
         }
     }
     if (factor.residual > tolerance) {
