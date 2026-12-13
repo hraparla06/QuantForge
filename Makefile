@@ -1,0 +1,41 @@
+.PHONY: doctor bootstrap check test engine api test-integration demo
+
+export GOTOOLCHAIN := local
+export GOPROXY := off
+export GOSUMDB := off
+export GOCACHE := $(CURDIR)/build/go-cache
+
+doctor:
+	@missing=0; for tool in go gofmt cmake ctest clang++ python3 curl; do \
+		command -v "$$tool" || { echo "Missing $$tool" >&2; missing=1; }; \
+	done; exit $$missing
+	@if [ "$${QF_NATIVE_DB:-0}" = 1 ]; then command -v psql; else docker compose version && docker info --format '{{.ServerVersion}}'; fi
+
+bootstrap:
+	bash scripts/bootstrap.sh
+
+check:
+	@test -z "$$(gofmt -l backend)" || { gofmt -l backend; exit 1; }
+	cd backend && go vet ./...
+	@for script in scripts/*.sh; do bash -n "$$script" || exit 1; done
+	@if [ "$${QF_NATIVE_DB:-0}" != 1 ]; then docker compose config -q; fi
+
+engine:
+	cmake -S engine -B build/engine
+	cmake --build build/engine
+
+api:
+	mkdir -p build
+	cd backend && go build -o ../build/quantforge-api ./cmd/api
+
+test: engine
+	ctest --test-dir build/engine --output-on-failure
+	cd backend && go test ./... && go test -race ./...
+	PYTHONPATH=research .venv/bin/python -m unittest discover -s research/tests -v
+
+test-integration:
+	bash scripts/test-db.sh
+
+demo: engine api
+	bash scripts/smoke.sh
+	$(MAKE) test-integration

@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:17.9-bookworm
+    pull_policy: never
+    environment:
+      POSTGRES_USER: quantforge
+      POSTGRES_PASSWORD: local-development-only
+      POSTGRES_DB: quantforge
+    ports:
+      - "127.0.0.1:${QF_DB_PORT:-55432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U quantforge -d quantforge"]
+      interval: 1s
+      timeout: 3s
+      retries: 20
