@@ -1,85 +1,134 @@
 # QuantForge
 
-QuantForge is a backend-first project for portfolio risk, paper accounting, historical
-replay, and evidence-backed financial research. The serial risk engine analyzes aligned local price data. The native simulation library runs correlated GBM and historical block bootstrap in parallel.
+QuantForge is a local workbench for portfolio risk, historical backtesting, and financial research. Run a Monte Carlo simulation, replay a paper portfolio from its journal, or trace a filing through to a stress report.
 
-## Proposed architecture
+[Quick start](#quick-start) · [Workflows](#workflows) · [Architecture](#system-architecture) · [Tests and benchmarks](#tests-and-benchmarks) · [Docs](#documentation)
 
-The diagram describes the target system. The serial risk CLI and Python reference run locally. The loopback Go API submits durable simulation jobs to PostgreSQL, and a separate worker runs the native engine.
+## Quick start
+
+Install Go 1.27.4, Python 3.14.7, CMake 3.25+, a C++20 compiler, Make, curl, and simdjson 3.6+. See the [native build guide](docs/financial-models.md#build-and-run).
+
+```sh
+bash scripts/bootstrap.sh --no-db
+make dashboard
+```
+
+Open [localhost:8080](http://127.0.0.1:8080) to browse portfolio, backtest, research, and stress reports generated from synthetic data. After dependency setup, this demo runs offline without PostgreSQL, API keys, or model downloads.
+
+For live job submission and cancellation, use Docker Compose or [native PostgreSQL](docs/architecture.md#native-postgresql) and run the [Go worker](docs/job-runtime.md).
+
+## Workflows
+
+| To explore | Run | What to look for |
+| --- | --- | --- |
+| Portfolio risk | `make demo-risk` | Historical VaR and expected shortfall, correlated Monte Carlo, and block bootstrap |
+| Paper accounting | `make demo-ledger` | Double-entry postings, exact USD cents, cost basis, and reconciliation |
+| Historical replay | `make demo-backtest` | Point-in-time inputs, opening fills, transaction costs, and walk-forward evaluation |
+| Filing research | `make demo-research` | Verified citations and a versioned thesis |
+| Stress testing | `make demo-scenario` | An analyst-confirmed stress compared against a baseline with the same seed |
+| Quantitative models | `make demo-quant` | Sector-constrained allocation, DCF sensitivity, and European option pricing |
+
+Build the CLI with `make qfctl` for imports, job control, backtests, research, and replay.
+
+## System architecture
+
+Go handles the API, jobs, accounting, and replay. PostgreSQL stores transactional state. The C++20 engine runs risk and pricing calculations. Python handles evidence verification, allocation, and DCF, with optional local inference through Ollama. Go serves the dashboard.
+
+### Entry points, computation, and storage
 
 ```mermaid
 flowchart TD
-    subgraph Client["Client"]
-        UI["CLI and thin web UI"]
-    end
-    subgraph Go["Go backend"]
-        API["API · ledger and job submission"]
-        WORKER["Worker · ingestion, replay and jobs"]
-    end
-    subgraph Storage["Local storage"]
-        DB[("PostgreSQL · journals, snapshots, jobs")]
-        FILES[("Versioned artifacts")]
-    end
-    subgraph Compute["Numerical compute"]
-        CPP["C++ risk and simulation"]
-    end
-    subgraph Research["Research"]
-        PY["Python retrieval and evidence checks"]
-        LLM["Optional local Ollama"]
-    end
-    UI -->|HTTP JSON| API
-    API -->|SQL transactions| DB
-    WORKER -->|SQL claim and renew async jobs| DB
-    WORKER -->|Versioned file IPC| CPP
-    WORKER -->|Versioned file IPC| PY
-    PY -->|Local inference| LLM
-    WORKER -->|Publish validated artifacts| FILES
-    API -->|Read referenced results| FILES
-    style Client fill:#e8f2fc,stroke:#5687b0,color:#16334f
-    style Go fill:#daf2eb,stroke:#498f77,color:#173d32
-    style Storage fill:#fff0d7,stroke:#b68638,color:#4a330e
-    style Compute fill:#e9ecff,stroke:#727eb2,color:#272d59
-    style Research fill:#f2e7fb,stroke:#9b74ad,color:#472655
+    User["Researcher"] --> UI["Browser dashboard<br/>frontend/"]
+    User --> CLI["qfctl and local commands<br/>backend/cmd/"]
+    UI -->|"Loopback HTTP · same origin"| API["Go API · validation, job status, cancellation<br/>backend/internal/api"]
+    CLI -->|"HTTP · submit, status, replay"| API
+    CLI -->|"Local commands"| Domain["Go domain modules<br/>ingestion, ledger, replay, research"]
+    API -->|"Serve generated JSON"| Demo["Offline reports · build/"]
+    API -->|"SQL · submit, cancel, inspect"| DB[("PostgreSQL<br/>jobs, revisions, journal, research inbox")]
+    Domain -->|"SQL · persist and query"| DB
+    DB -->|"Lease, heartbeat, attempt fence"| Worker["Go compute worker<br/>backend/internal/compute"]
+    Worker -->|"Bounded subprocess · request JSON"| Native["C++20 engine<br/>risk, simulation, option pricing"]
+    Domain -->|"Bounded subprocess · research JSON"| Python["Python evidence worker<br/>retrieval, verification, thesis"]
+    Python -.->|"Optional localhost inference"| Model["Ollama · digest-pinned model"]
+    CLI -->|"Offline allocation and DCF"| Quant["Python quantitative tools"]
+    Worker -->|"Publish validated output"| Files[("SHA-256 artifact directories<br/>inputs, manifests, results")]
+    Domain -->|"Store snapshots and research reports"| Files
+    API -->|"Read and verify result hash"| Files
+    Native -->|"Generated fixture results"| Demo
+    Domain -->|"Generated fixture results"| Demo
+    classDef client fill:#e8f2fc,stroke:#5687b0,color:#16334f
+    classDef service fill:#daf2eb,stroke:#498f77,color:#173d32
+    classDef data fill:#fff0d7,stroke:#b68638,color:#4a330e
+    classDef compute fill:#e9ecff,stroke:#727eb2,color:#272d59
+    class User,UI,CLI client
+    class API,Domain,Worker service
+    class Demo,DB,Files data
+    class Native,Python,Model,Quant compute
 ```
 
-## Local quickstart
+### Market evidence to paired stress report
 
-Use Go 1.27.4, Python 3.14.7, CMake 3.25+, a C++20 compiler, Make, curl,
-simdjson 3.6 or newer, and Docker with Compose. Install Eigen 3.4 or newer to enable
-the Eigen covariance path. See the [native dependency commands](docs/financial-models.md#build-and-run) and
-[native PostgreSQL setup](docs/architecture.md#native-postgresql).
-
-```sh
-make doctor
-make bootstrap
-make check
-make test
-make demo
-make demo-risk
+```mermaid
+flowchart TD
+    Source["Permitted CSV, SEC, RSS, or synthetic fixture"] --> Import["Normalize revisions<br/>effective, published, and first-known timestamps"]
+    Import -->|"Atomic revision and event"| Outbox["PostgreSQL outbox<br/>leased claims and fenced delivery"]
+    Outbox --> Inbox["Deduplicated research inbox<br/>opt-in local watchlist"]
+    Inbox -->|"Explicit analysis"| Verify["Point-in-time retrieval<br/>verify citation spans and units"]
+    Verify -->|"Verified facts"| Thesis["Versioned thesis and evidence hashes"]
+    Verify -->|"Missing or conflicting evidence"| Abstain["Abstain"]
+    Thesis --> Confirm["Analyst confirms bounded drift stress"]
+    Confirm --> Pair["Atomic baseline and stress submission<br/>same covariance, seed, horizon, and engine digest"]
+    Pair --> Native["Native Monte Carlo"]
+    Native --> Report["Immutable paired report<br/>delta VaR, delta ES, exposures, and limitations"]
 ```
 
-Bootstrap prepares the Python environment and fetches the PostgreSQL image.
-Subsequent checks use local tools and a cached image. The demo starts a temporary
-loopback API and worker, migrates a disposable PostgreSQL database, and retrieves a completed simulation.
-No market-data keys or model downloads are needed. See [verification status](docs/progress.md)
-for the checks exercised on the current machine. `make demo-risk` writes a synthetic
-risk report to `build/risk-report.json` and needs neither a running database nor a model.
+### Durable compute and recovery
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant G as Go API
+    participant P as PostgreSQL
+    participant W as Go worker
+    participant A as Artifact store
+    C->>G: Submit JSON and idempotency key
+    G->>A: Persist input by hash
+    G->>P: Insert or recover job
+    G-->>C: Return job and run IDs
+    W->>P: Claim job with lease and attempt token
+    W->>A: Verify and load input
+    Note over W: Run bounded C++ subprocess
+    W->>P: Renew active lease
+    W->>A: Persist and validate result
+    W->>P: Publish result hash if attempt is current
+    alt Lease lost before publication
+        Note over P,W: Reject stale attempt and allow reclaim
+    else Publication accepted
+        C->>G: Read run
+        G->>A: Verify referenced artifact
+        G-->>C: Return report
+    end
+```
+
+## Tests and benchmarks
+
+See the [benchmark results and methodology](docs/benchmarks.md).
+
+| Command | What it checks |
+| --- | --- |
+| `make check test` | Lint and the Go, C++, and Python suites |
+| `make bootstrap && make demo` | PostgreSQL setup, loopback API, and durable worker |
+| `make test-integration` | Disposable PostgreSQL integration harness |
+| `make benchmark-quant` | Advanced quant fixture benchmarks |
+
+QuantForge is for research and paper portfolios. The baseline assumes long-only USD cash holdings and daily US-equity data. Historical coverage can introduce survivorship bias. Review [data-source permissions](docs/data-sources.md) before importing external data.
 
 ## Documentation
 
-- [Portfolio optimization, DCF, and option pricing](docs/advanced-quant.md)
-- [Evidence-linked risk scenarios and watchlist](docs/scenarios.md)
-- [Local evidence research and thesis revisions](docs/research.md)
-- [Historical replay and backtesting](docs/backtesting.md)
-- [Portfolio accounting and reconciliation](docs/accounting.md)
-- [Point-in-time market data and ingestion](docs/market-data.md)
-- [Durable job API and runtime](docs/job-runtime.md)
-- [Simulation benchmarks](docs/benchmarks.md)
-- [Risk model, contract and native dependencies](docs/financial-models.md)
-- [Architecture and local setup](docs/architecture.md)
-- [Architecture decisions](docs/adr/)
-- [Data sources and rights](docs/data-sources.md)
-- [Master implementation plan](docs/plans/master-plan.md)
-- [Stage 0 plan](docs/superpowers/plans/stage-0.md)
-
-The proposed system supports educational research and paper portfolios.
+| Area | Details |
+| --- | --- |
+| Design and roadmap | [Architecture](docs/architecture.md) · [Decisions](docs/adr/) · [Master plan](docs/plans/master-plan.md) |
+| Runtime | [Job API, leases, artifacts, and recovery](docs/job-runtime.md) |
+| Data and accounting | [Point-in-time ingestion](docs/market-data.md) · [Ledger and reconciliation](docs/accounting.md) · [Historical replay](docs/backtesting.md) |
+| Research and risk | [Evidence and thesis](docs/research.md) · [Scenarios and watchlist](docs/scenarios.md) · [Risk models](docs/financial-models.md) |
+| Advanced quant | [Allocation, valuation, and options](docs/advanced-quant.md) |
