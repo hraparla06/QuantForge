@@ -74,3 +74,13 @@ publications, and recorded failures. Records carry `job_id`, `run_id`, and
 `retry_eligible`. The worker reports unexpected step errors with a generic
 event. The events omit input holdings, idempotency keys, and raw engine or
 database diagnostics.
+
+## API request correlation
+
+The API assigns a fresh `X-Request-ID` to each request handled by the
+submit, cancel, or replay routes, including validation failures. Successful
+job mutations emit a JSON `job_mutation` event on stderr with the request
+ID, operation, job ID, run ID, attempt, and resulting status. Look up
+`job_id` in the worker logs to follow claims and publication. An idempotent
+retry may have a new request ID and return the same job ID. Caller-supplied
+IDs, query strings, holdings, and idempotency keys are omitted from events.
