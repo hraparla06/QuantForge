@@ -254,3 +254,10 @@ returned zero false positives. The new live smoke refused a malformed
 digest and returned a failing status on lexical fallback. A successful
 live generation remains unverified because the sandbox denied the local
 Ollama connection.
+
+### Market database benchmark
+
+`make check` and the market-data Go race suite passed, including fixture
+validation for both benchmark sizes. `make benchmark-market` reached the
+Docker startup step and was blocked by the sandbox socket permissions.
+No database timing or throughput was measured in this run.

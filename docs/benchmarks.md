@@ -145,3 +145,18 @@ and 580.863 ms p95, reductions of 50.5% and 39.9%. Each setting was measured
 once. Database query volume was outside this comparison, so the worker
 default remains 500 ms.
 [100 ms raw samples](benchmarks/job-latency-m4-100ms.json)
+
+## Market ingestion and point-in-time reads
+
+Run `make benchmark-market` to measure five operations per case against
+disposable PostgreSQL. The benchmark imports distinct batches of 100 and
+1,000 synthetic daily bars, then measures observed as-of reads against
+separately seeded manifests of those sizes. Each read returns the earlier
+half of the manifest and checks that no future revision was returned.
+
+Import throughput includes normalization, the PostgreSQL client subprocess,
+transactional inserts, and outbox creation. Read timings include subprocess
+startup, SQL, result decoding, and cutoff assertions. Fixture construction
+and manifest setup are outside the timed sections. These measurements cover
+the application storage path. Provider fetching and market feed parsing are
+outside the workload.
