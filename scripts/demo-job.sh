@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+case ${1:-} in
+    ""|--worker-crash) ;;
+    *) echo 'Usage: scripts/demo-job.sh [--worker-crash]' >&2; exit 2 ;;
+esac
 scratch=$(mktemp -d)
 api_pid=
 worker_pid=
@@ -17,8 +21,21 @@ trap cleanup EXIT
 
 build/quantforge-api -port 0 -artifacts "$scratch/artifacts" > "$scratch/address" 2>"$scratch/api.log" &
 api_pid=$!
-build/quantforge-worker -engine build/engine/quantforge-engine -artifacts "$scratch/artifacts" >"$scratch/worker.log" 2>&1 &
-worker_pid=$!
+start_worker() {
+    build/quantforge-worker -engine "$1" -artifacts "$scratch/artifacts" >"$scratch/worker.log" 2>&1 &
+    worker_pid=$!
+}
+engine=build/engine/quantforge-engine
+if [[ ${1:-} == --worker-crash ]]; then
+    cat > "$scratch/hold-engine" <<'ENGINE'
+#!/bin/sh
+touch ../../claimed || exit 1
+exec sleep 10
+ENGINE
+    start_worker "$scratch/hold-engine"
+else
+    start_worker "$engine"
+fi
 for ((attempt=1; attempt<=30; attempt++)); do
     if [[ -s "$scratch/address" ]]; then
         break
@@ -35,12 +52,33 @@ accepted=$(curl --noproxy '*' --max-time 10 -fsS -H 'Idempotency-Key: demo-simul
     -H 'Content-Type: application/json' --data-binary @testdata/simulation/one-asset.json \
     "$base/api/v1/simulations")
 run_id=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["run_id"])' <<< "$accepted")
+if [[ ${1:-} == --worker-crash ]]; then
+    for ((attempt=1; attempt<=50; attempt++)); do
+        [[ ! -f "$scratch/claimed" ]] || break
+        sleep 0.1
+    done
+    if [[ ! -f "$scratch/claimed" ]]; then
+        echo "Worker did not start the fixture engine." >&2
+        cat "$scratch/worker.log" >&2
+        exit 1
+    fi
+    kill -KILL "$worker_pid"
+    wait "$worker_pid" 2>/dev/null || true
+    worker_pid=
+    start_worker "$engine"
+fi
 for ((attempt=1; attempt<=60; attempt++)); do
     response=$(curl --noproxy '*' --max-time 10 -fsS "$base/api/v1/runs/$run_id")
     status=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["status"])' <<< "$response")
     case "$status" in
         succeeded)
             python3 -c 'import json,sys; data=json.load(sys.stdin); assert data["result"]["schema_version"] == 1' <<< "$response"
+            if [[ ${1:-} == --worker-crash ]]; then
+                job_id=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])' <<< "$accepted")
+                curl --noproxy '*' --max-time 10 -fsS "$base/api/v1/jobs/$job_id" |
+                    python3 -c 'import json,sys; data=json.load(sys.stdin); assert data["attempt"] == 2 and data["status"] == "succeeded", data'
+                echo "Replacement worker reclaimed the expired lease on attempt two."
+            fi
             echo "Durable simulation completed and result verified: $run_id"
             exit 0
             ;;

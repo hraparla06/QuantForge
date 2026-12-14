@@ -79,9 +79,10 @@ root="$PWD"
     cd backend
     QF_TEST_POSTGRES=1 GOTOOLCHAIN=local GOCACHE="$root/build/go-cache" go test ./internal/scheduler -run '^TestPostgresQueue$' -count=1
 )
-if [[ ${1:-} == --demo ]]; then
-    bash scripts/demo-job.sh
-fi
+case ${1:-} in
+    --demo) bash scripts/demo-job.sh ;;
+    --worker-crash) bash scripts/demo-job.sh --worker-crash; exit 0 ;;
+esac
 
 for run in 1 2; do
     sql < database/migrations/0003_market_data.sql

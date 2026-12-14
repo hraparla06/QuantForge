@@ -127,3 +127,7 @@ dashboard: dashboard-data api
 .PHONY: test-dashboard
 test-dashboard: dashboard-data
 	cd backend && QF_TEST_DASHBOARD_ROOT="$(CURDIR)" go test ./internal/api -run '^TestGeneratedDashboard$$' -count=1
+
+.PHONY: test-recovery
+test-recovery: engine api worker
+	bash scripts/test-db.sh --worker-crash
