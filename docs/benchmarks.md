@@ -107,3 +107,16 @@ verifies the same 48-byte report from the local artifact store. The result
 characterizes warm-cache handler work. TCP, PostgreSQL round trips, queue
 wait, worker execution, and concurrent traffic are outside the measurement.
 [Raw Go benchmark output](benchmarks/api-handler-m4.txt)
+
+## Durable job latency
+
+Run `make benchmark-jobs` to start disposable PostgreSQL, the loopback API,
+and one worker. The client submits 30 serial simulations from
+`testdata/simulation/one-asset.json` with distinct idempotency keys. Set
+`QF_JOB_BENCHMARK_COUNT` to choose between 2 and 200 jobs.
+
+The report at `build/job-benchmark.json` includes raw samples and
+nearest-rank p50/p95 for acceptance and observed completion. Completion
+includes queue and worker time, artifact verification, and polling delay.
+The API is polled every 50 ms after each unfinished response. The worker's
+idle polling interval is 500 ms. The fixture measures a serial local workflow.

@@ -227,3 +227,10 @@ Python suite also passed all 25 tests with the instrumented CLI. Apple Clang
 15's AddressSanitizer runtime aborted during initialization in this environment,
 including for a standalone empty program. `make check` passed. The Linux
 Eigen sanitizer configuration is wired into CI.
+
+### Durable job latency benchmark
+
+The benchmark client passed its success, duplicate-run, and failed-job tests.
+The full target built the API, worker, and engine, then stopped at Docker socket
+access in the sandbox. No end-to-end latency data was collected here. A
+three-job smoke run is configured in CI.
