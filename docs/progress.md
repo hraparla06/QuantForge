@@ -218,3 +218,12 @@ A fresh checkout with the artifact tests passed `bash scripts/bootstrap.sh
 --no-db` and `make check test test-dashboard QF_NATIVE_DB=1` on macOS.
 The native build used the scalar covariance fallback because Eigen was
 unavailable. This run also regenerated the advanced quant benchmark report.
+
+### Native sanitizers
+
+All five CTest cases passed with AddressSanitizer and UndefinedBehaviorSanitizer
+under Homebrew Clang 23.1.7 on macOS arm64, using scalar covariance. The
+Python suite also passed all 25 tests with the instrumented CLI. Apple Clang
+15's AddressSanitizer runtime aborted during initialization in this environment,
+including for a standalone empty program. `make check` passed. The Linux
+Eigen sanitizer configuration is wired into CI.

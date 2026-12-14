@@ -41,3 +41,15 @@ Database outages and disk exhaustion need separate fault runs.
 The HTTP smoke also leaves browser rendering and live Ollama inference to
 separate checks. See [benchmark methods and results](benchmarks.md) for
 numerical scaling, RSS, and fixture measurements.
+
+## Native sanitizers
+
+Run `make test-sanitizers` to build a separate Debug engine with
+AddressSanitizer and UndefinedBehaviorSanitizer. On a Mac where Apple
+Clang's AddressSanitizer aborts at startup, use a local LLVM installation:
+
+```sh
+make test-sanitizers CMAKE_ARGS=-DCMAKE_CXX_COMPILER="$(brew --prefix llvm)/bin/clang++"
+```
+
+CI runs the sanitizer build with Eigen required.
