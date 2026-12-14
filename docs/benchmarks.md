@@ -138,3 +138,10 @@ interval, run the default benchmark and a separate
 `make benchmark-jobs QF_WORKER_IDLE_POLL=100ms` trial. Each run writes to
 the same output path. Save each successful report before starting another
 trial. Shorter intervals trade reduced idle wait for more database queries.
+
+A second 30-job run at 100 ms worker idle polling measured acceptance at
+54.696 ms p50 and 65.415 ms p95. Observed completion fell to 421.208 ms p50
+and 580.863 ms p95, reductions of 50.5% and 39.9%. Each setting was measured
+once. Database query volume was outside this comparison, so the worker
+default remains 500 ms.
+[100 ms raw samples](benchmarks/job-latency-m4-100ms.json)

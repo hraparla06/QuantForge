@@ -65,3 +65,12 @@ The PostgreSQL adapter launches psql once per short operation. It avoids extra G
 dependencies for the local demo. Per-operation startup costs affect throughput.
 For native mode supply local `PGDATABASE`, role and connection settings. For
 Compose mode `QF_PSQL_CONTAINER` selects the existing trusted PostgreSQL container.
+
+## Worker attempt logs
+
+The worker writes JSON events to stderr for claimed jobs, confirmed
+publications, and recorded failures. Records carry `job_id`, `run_id`, and
+`attempt`. Failure records include a fixed failure code and
+`retry_eligible`. The worker reports unexpected step errors with a generic
+event. The events omit input holdings, idempotency keys, and raw engine or
+database diagnostics.
