@@ -1,0 +1,10 @@
+<rss version="2.0"><channel><title>Synthetic issuer guidance</title>
+<item><guid>example-guidance-prior</guid>
+<title>Guidance revenue FY2024 changed from 100 to 110 USD million.</title>
+<link>https://issuer.example/guidance/prior</link><pubDate>Fri, 01 Mar 2024 15:00:00 GMT</pubDate>
+</item>
+<item><guid>example-guidance-revised</guid>
+<title>Guidance revenue FY2024 changed from 110 to 125 USD million.</title>
+<link>https://issuer.example/guidance/revised</link><pubDate>Mon, 04 Mar 2024 15:00:00 GMT</pubDate>
+</item>
+</channel></rss>

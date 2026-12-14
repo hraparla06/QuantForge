@@ -141,3 +141,19 @@ broader filing corpus are deferred.
 - Docker socket and Ollama loopback access were denied in this session. The
   PostgreSQL FTS test is gated on disposable PostgreSQL, and the genuine
   Ollama path remains unverified. The model-unavailable fallback passed.
+
+## Stage 8
+
+Implemented confirmed evidence-linked stress plans, common-random-number
+baseline and scenario simulation, hash-linked reports, a durable paired queue,
+deduplicated inbox analysis, and an opt-in local watchlist. The user chooses
+the signed drift assumption. No report or model output automatically schedules it.
+
+- `make check`, `make test`, and `make demo-scenario` passed. The native fixture
+  used 10,000 paths over 30 steps. Tests covered changed streams, failed-model
+  rejection, worker failure and retry, immutable earlier research, and repeated
+  report identity.
+- Review identified pairing and worker-version issues. The confirmed alternate
+  must match the derived input byte-for-byte, and durable jobs pin the same
+  engine executable digest. The PostgreSQL end-to-end test exists but did not
+  run because Docker socket access was denied.

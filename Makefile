@@ -90,3 +90,12 @@ demo-research: research
 
 eval-research:
 	PYTHONPATH=research .venv/bin/python -m intelligence.evaluation testdata/intelligence/evaluation.json
+
+.PHONY: scenario demo-scenario
+scenario:
+	mkdir -p build
+	cd backend && go build -o ../build/quantforge-scenario ./cmd/scenario
+
+demo-scenario: engine scenario
+	build/quantforge-scenario demo testdata/scenario/issuer.xml testdata/scenario/baseline.json > build/scenario-receipt.json
+	@echo "Scenario receipt written to build/scenario-receipt.json"

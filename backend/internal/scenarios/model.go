@@ -53,6 +53,7 @@ type Evidence struct {
 }
 
 type Plan struct {
+	Engine           string     `json:"engine_sha256,omitempty"`
 	ID               string     `json:"id,omitempty"`
 	Version          string     `json:"version"`
 	Research         string     `json:"research_report_sha256"`
@@ -109,7 +110,7 @@ func Prepare(report research.VerifiedReport, base Baseline, assumption Assumptio
 	default:
 		return reject("the event type has no approved drift-stress mapping")
 	}
-	if err := base.Simulation.Validate(); err != nil || len(base.Assets) != len(base.Simulation.Weights) {
+	if err := base.Simulation.Validate(); err != nil || base.Simulation.Paths < 2 || len(base.Assets) != len(base.Simulation.Weights) {
 		return reject("invalid baseline simulation")
 	}
 	seen := make(map[string]bool)
@@ -129,12 +130,30 @@ func Prepare(report research.VerifiedReport, base Baseline, assumption Assumptio
 	}
 	plan := Plan{Version: ModelVersion, Research: report.Hash, ResearchSnapshot: report.Snapshot, Thesis: report.Thesis,
 		EvidenceID: checksum(raw), Evidence: evidence, Assumption: assumption, Baseline: base}
+	plan.ID, err = planIdentity(plan)
+	return plan, altered, err
+}
+
+func planIdentity(plan Plan) (string, error) {
+	plan.ID = ""
 	data, err := json.Marshal(plan)
 	if err != nil {
-		return Plan{}, scheduler.Request{}, err
+		return "", err
 	}
-	plan.ID = checksum(data)
-	return plan, altered, nil
+	return checksum(data), nil
+}
+
+func BindEngine(plan Plan, engine string) (Plan, error) {
+	identity, err := planIdentity(plan)
+	if err != nil || identity != plan.ID || (plan.Engine != "" && plan.Engine != engine) {
+		return Plan{}, errors.New("cannot bind a changed manifest")
+	}
+	if !hashID.MatchString(engine) {
+		return Plan{}, errors.New("invalid engine identity")
+	}
+	plan.Engine = engine
+	plan.ID, err = planIdentity(plan)
+	return plan, err
 }
 
 type Exposure struct {
@@ -212,7 +231,8 @@ func Compare(plan Plan, altered scheduler.Request, baseline, scenario Run) (Repo
 			return Report{}, errors.New("run lacks required version and artifact references")
 		}
 	}
-	if baseline.Engine != scenario.Engine || baseline.Summary.RNG != scenario.Summary.RNG {
+	if baseline.Engine != scenario.Engine || baseline.Summary.RNG != scenario.Summary.RNG ||
+		plan.Engine != "" && baseline.Engine != plan.Engine {
 		return Report{}, errors.New("paired results require the same native engine and RNG")
 	}
 	n := plan.Baseline.Simulation.Paths

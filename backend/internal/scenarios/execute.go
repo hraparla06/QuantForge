@@ -1,8 +1,11 @@
 package scenarios
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
+	"slices"
 
 	"github.com/hraparla06/QuantForge/backend/internal/compute"
 	"github.com/hraparla06/QuantForge/backend/internal/scheduler"
@@ -14,12 +17,35 @@ type Native interface {
 }
 
 func inputBytes(plan Plan, altered scheduler.Request) ([]byte, []byte, error) {
+	identity, err := planIdentity(plan)
+	if err != nil || identity != plan.ID || plan.Version != ModelVersion ||
+		!plan.Assumption.Confirmed || plan.Evidence.Status != "verified" ||
+		plan.Baseline.Simulation.Paths < 2 || len(plan.Baseline.Assets) != len(plan.Baseline.Simulation.Weights) ||
+		plan.Assumption.DriftShockBPS == 0 || plan.Assumption.DriftShockBPS < -MaxShockBPS ||
+		plan.Assumption.DriftShockBPS > MaxShockBPS {
+		return nil, nil, errors.New("invalid confirmed scenario manifest")
+	}
+	index := slices.Index(plan.Baseline.Assets, plan.Evidence.Instrument)
+	if index < 0 || index >= len(plan.Baseline.Simulation.AnnualDrift) {
+		return nil, nil, errors.New("missing stress instrument")
+	}
+	expected, err := shock(plan.Baseline.Simulation, index, plan.Assumption.DriftShockBPS)
+	if err != nil {
+		return nil, nil, err
+	}
 	one, err := json.Marshal(plan.Baseline.Simulation)
 	if err != nil {
 		return nil, nil, err
 	}
 	two, err := json.Marshal(altered)
-	return one, two, err
+	if err != nil {
+		return nil, nil, err
+	}
+	wanted, err := json.Marshal(expected)
+	if err != nil || !bytes.Equal(two, wanted) {
+		return nil, nil, errors.New("stressed input differs from confirmed hypothesis")
+	}
+	return one, two, nil
 }
 
 func localRun(ctx context.Context, engine Native, artifacts *storage.Artifacts, input []byte, expected string) (Run, error) {
@@ -47,7 +73,7 @@ func ExecuteLocal(ctx context.Context, plan Plan, altered scheduler.Request, eng
 	if err != nil {
 		return "", Report{}, err
 	}
-	baseline, err := localRun(ctx, engine, artifacts, one, "")
+	baseline, err := localRun(ctx, engine, artifacts, one, plan.Engine)
 	if err != nil {
 		return "", Report{}, err
 	}

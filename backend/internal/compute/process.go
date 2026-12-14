@@ -64,6 +64,8 @@ func OpenEngine(path string, threads uint32) (*Engine, error) {
 	return &Engine{binary: binary, id: hex.EncodeToString(sum[:]), threads: threads}, nil
 }
 
+func (e *Engine) ID() string { return e.id }
+
 func (e *Engine) Run(ctx context.Context, input []byte, expectedEngine string) ([]byte, string, error) {
 	if expectedEngine != "" && expectedEngine != e.id {
 		return nil, "", ErrEngineMismatch

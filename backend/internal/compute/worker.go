@@ -31,7 +31,7 @@ func (w Worker) Step(ctx context.Context) error {
 		return w.Queue.Fail(ctx, job, "snapshot_unavailable", !errors.Is(err, storage.ErrCorrupt) && !errors.Is(err, os.ErrNotExist))
 	}
 	expected := ""
-	if strings.HasPrefix(job.Scope, "replay:") {
+	if strings.HasPrefix(job.Scope, "replay:") || strings.HasPrefix(job.Scope, "scenario:") {
 		expected = job.Scope[strings.LastIndexByte(job.Scope, ':')+1:]
 	}
 	attempt, cancel := context.WithCancel(ctx)

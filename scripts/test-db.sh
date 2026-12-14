@@ -109,3 +109,12 @@ done
     cd backend
     QF_TEST_POSTGRES=1 GOTOOLCHAIN=local GOCACHE="$root/build/go-cache" go test ./internal/research -run '^TestPostgresResearchFilters$' -count=1
 )
+
+for run in 1 2; do
+    sql < database/migrations/0006_scenarios.sql
+    [[ $(sql -c 'SELECT string_agg(version::text,chr(44) ORDER BY version) FROM quantforge.schema_migrations') == 1,2,3,4,5,6 ]]
+done
+(
+    cd backend
+    QF_TEST_ENGINE="$root/build/engine/quantforge-engine" QF_TEST_POSTGRES=1 GOTOOLCHAIN=local GOCACHE="$root/build/go-cache" go test -race ./internal/scenarios -run '^TestScenarioPostgresIntegration$' -count=1
+)

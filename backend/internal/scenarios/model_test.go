@@ -83,3 +83,24 @@ func TestCompareRejectsMixedBuilds(t *testing.T) {
 		t.Fatalf("risk comparison: %+v %v", report, err)
 	}
 }
+
+func TestConfirmRejectsFallbackAndDifferentRandomStreams(t *testing.T) {
+	proof := researchFixture(t)
+	base := Baseline{Assets: []string{"SYN"}, Simulation: scheduler.Request{
+		SchemaVersion: 1, AnnualDrift: []float64{.06}, AnnualCovariance: [][]float64{{.04}}, Weights: []float64{1},
+		Paths: 1000, Steps: 20, Seed: 42}}
+	assumption := Assumption{Author: "local", Confirmed: true, DriftShockBPS: -250}
+	proof.Fallback = true
+	if _, _, err := Prepare(proof, base, assumption); err == nil {
+		t.Fatal("a failed model fallback silently authorized a scenario")
+	}
+	proof.Fallback = false
+	plan, alternate, err := Prepare(proof, base, assumption)
+	if err != nil {
+		t.Fatal(err)
+	}
+	alternate.Seed++
+	if _, _, err := inputBytes(plan, alternate); err == nil {
+		t.Fatal("different random stream accepted")
+	}
+}

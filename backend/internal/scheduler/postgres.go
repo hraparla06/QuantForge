@@ -128,6 +128,17 @@ func (p *Postgres) Referenced(ctx context.Context) (map[string]bool, error) {
 		}
 		payload = append(append(payload, '\n'), market...)
 	}
+	scenarioVersion, err := p.query(ctx, "SELECT version FROM quantforge.schema_migrations WHERE version=6")
+	if err != nil {
+		return nil, err
+	}
+	if string(scenarioVersion) == "6" {
+		scenario, err := p.query(ctx, "SELECT plan_hash FROM quantforge.scenario_pairs UNION SELECT report_hash FROM quantforge.scenario_pairs WHERE report_hash IS NOT NULL")
+		if err != nil {
+			return nil, err
+		}
+		payload = append(append(payload, '\n'), scenario...)
+	}
 	hashes := make(map[string]bool)
 	for _, hash := range strings.Fields(string(payload)) {
 		hashes[hash] = true
