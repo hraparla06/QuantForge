@@ -1,0 +1,38 @@
+# Release verification
+
+## Clean checkout
+
+From a clean checkout, install the native dependencies listed in the [build guide](financial-models.md#build-and-run), then run:
+
+```sh
+bash scripts/bootstrap.sh --no-db
+make check QF_NATIVE_DB=1
+make test
+make test-dashboard
+```
+
+After bootstrap, the synthetic dashboard target builds reports and calls the
+actual Go handler in-process. It checks HTML, JavaScript, CSS, report JSON,
+and cache policy. For a browser check, run `make dashboard`, open
+`http://127.0.0.1:8080`, and inspect the portfolio, replay, research, stress,
+and benchmark panels.
+
+With the local PostgreSQL prerequisites installed, run `make bootstrap`,
+`make test-integration`, and `make demo`. The Docker integration harness uses
+a disposable project and publishes no database port. For the native setup use
+the [disposable database instructions](architecture.md#native-postgresql).
+
+## Recovery coverage
+
+| Fault | Invariant | Check |
+| --- | --- | --- |
+| Worker loses its lease | A stale attempt cannot publish | Go worker test and PostgreSQL integration |
+| Input artifact bytes change | The worker records the hash failure | Go worker test |
+| Outbox event is delivered again | Duplicate and stale delivery cannot create another inbox entry | PostgreSQL market-data integration |
+| Migration transaction fails | Partial writes roll back | PostgreSQL smoke harness |
+
+The worker unit test simulates a stale attempt. A process kill while a real
+lease is held, a database outage, and disk exhaustion need separate fault runs.
+The HTTP smoke also leaves browser rendering and live Ollama inference to
+separate checks. See [benchmark methods and results](benchmarks.md) for
+numerical scaling, RSS, and fixture measurements.

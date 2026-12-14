@@ -183,3 +183,13 @@ reads generated synthetic reports and uses the existing job API for live
 submissions. The Go handler test, full test suite, CLI build, and report
 generation passed. The sandbox denied loopback binds, so browser smoke
 testing remains pending.
+
+## Release verification
+
+- `make check test` passed, including the Go race suite, native CTest, and 25
+  Python tests.
+- `make test-dashboard` passed with generated reports through the real Go
+  handler. The test failed as expected with HTTP 404 when the reports were absent.
+- `make test-integration` could not reach the Docker socket from the sandbox.
+  Browser rendering was confirmed by the user on the Mac. Fresh PostgreSQL,
+  live Ollama, and process-level fault runs are still open.
