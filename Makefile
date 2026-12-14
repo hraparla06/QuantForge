@@ -112,3 +112,8 @@ benchmark-quant:
 	cmake --build build/benchmark --target quantforge-engine
 	PYTHONPATH=research .venv/bin/python -m quant.benchmark build/benchmark/quantforge-engine > build/advanced-quant-benchmark.json
 	@echo "Quant benchmark written to build/advanced-quant-benchmark.json"
+
+.PHONY: qfctl dashboard-data dashboard
+qfctl: market backtest research
+	cd backend && go build -o ../build/qfctl ./cmd/qfctl
+
