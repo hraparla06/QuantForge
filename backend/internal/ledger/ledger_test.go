@@ -1,6 +1,8 @@
 package ledger
 
 import (
+	"bytes"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"math/rand/v2"
@@ -93,5 +95,26 @@ func TestReconciliationGeneratedTrades(t *testing.T) {
 	entries[1].Entry.Postings[0].Cents++
 	if err := Reconcile(entries, state); err == nil {
 		t.Fatal("tampered journal passed")
+	}
+}
+
+func TestOpeningBasisIsExplicitInJSON(t *testing.T) {
+	for _, raw := range []string{
+		`{"id":"opening","kind":"opening","instrument":"abc","quantity":1}`,
+		`{"id":"opening","kind":"opening","instrument":"abc","quantity":1,"amount":null}`,
+	} {
+		var event Event
+		if err := json.Unmarshal([]byte(raw), &event); err == nil {
+			t.Fatal("implicit zero opening basis accepted")
+		}
+	}
+	event := Event{ID: "opening", Kind: Opening, Instrument: "abc", Quantity: 1}
+	encoded, err := json.Marshal(event)
+	if err != nil || !bytes.Contains(encoded, []byte(`"amount":0`)) {
+		t.Fatalf("missing explicit basis: %s %v", encoded, err)
+	}
+	var decoded Event
+	if err := json.Unmarshal(encoded, &decoded); err != nil || decoded != event {
+		t.Fatalf("round trip: %+v %v", decoded, err)
 	}
 }

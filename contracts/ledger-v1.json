@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "QuantForge USD ledger event v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "kind"
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9:._/-]{0,127}$"
+    },
+    "nonnegative": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000000000
+    }
+  },
+  "properties": {
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "kind": {
+      "enum": [
+        "deposit",
+        "opening",
+        "buy",
+        "sell",
+        "fee",
+        "dividend",
+        "split",
+        "reversal"
+      ]
+    },
+    "instrument": {
+      "$ref": "#/$defs/id"
+    },
+    "amount": {
+      "$ref": "#/$defs/nonnegative"
+    },
+    "quantity": {
+      "$ref": "#/$defs/nonnegative"
+    },
+    "price": {
+      "$ref": "#/$defs/nonnegative"
+    },
+    "fee": {
+      "$ref": "#/$defs/nonnegative"
+    },
+    "numerator": {
+      "$ref": "#/$defs/nonnegative"
+    },
+    "denominator": {
+      "$ref": "#/$defs/nonnegative"
+    },
+    "reverses": {
+      "$ref": "#/$defs/id"
+    }
+  },
+  "$comment": "Amounts, unit prices and fees are USD integer cents; quantity is share millionths. Runtime enforces kind-specific required fields and invariants.",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "deposit",
+              "fee"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "amount"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "opening"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "instrument",
+          "quantity",
+          "amount"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "buy",
+              "sell"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "instrument",
+          "quantity",
+          "price"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "dividend"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "instrument",
+          "amount"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "split"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "instrument",
+          "numerator",
+          "denominator"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "reversal"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "reverses"
+        ]
+      }
+    }
+  ]
+}

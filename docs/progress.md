@@ -92,3 +92,21 @@ local. Optional FRED and market-vendor adapters were deferred.
   PostgreSQL ingestion, lease recovery, dedupe and fixture EXPLAIN ANALYZE
   remain pending. The integration harness contains these checks. Live SEC and
   RSS fetching was not exercised in this session.
+
+## Stage 5
+
+Implemented USD double-entry accounting with checked integer cents, share
+millionths, weighted-average book basis, immutable journal appends, and
+reconciliation. Books are separated between portfolio and run scopes.
+
+- `make check`, `make test` and `make demo-ledger` passed. Tests cover cent
+  ties, exact splits, opening basis, fees, realized gains, reversal, randomized
+  trade replay, balance and journal discrepancies, and retry after a lost
+  projection version. The nine-event fixture reconciles to $75.15 cash and
+  $47.00 book basis.
+- Independent review identified implicit zero opening basis and a split first
+  write that could leave an empty book. The JSON contract now requires an
+  explicit opening basis, and book creation plus initial append is atomic.
+- `make test-integration` was blocked by Docker socket permissions. PostgreSQL
+  concurrency, rollback, immutability and run isolation cases are implemented
+  in the disposable database tests and remain unverified in this session.

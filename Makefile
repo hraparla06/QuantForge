@@ -1,4 +1,4 @@
-.PHONY: doctor bootstrap check test engine api test-integration demo demo-risk benchmark worker market
+.PHONY: doctor bootstrap check test engine api test-integration demo demo-risk benchmark worker market ledger demo-ledger
 
 export GOTOOLCHAIN := local
 export GOPROXY := off
@@ -60,3 +60,11 @@ benchmark:
 market:
 	mkdir -p build
 	cd backend && go build -o ../build/quantforge-market ./cmd/market
+
+
+ledger:
+	mkdir -p build
+	cd backend && go build -o ../build/quantforge-ledger ./cmd/ledger
+
+demo-ledger: ledger
+	build/quantforge-ledger replay testdata/ledger/portfolio.json

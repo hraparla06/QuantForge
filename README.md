@@ -67,6 +67,7 @@ risk report to `build/risk-report.json` and needs neither a running database nor
 
 ## Documentation
 
+- [Portfolio accounting and reconciliation](docs/accounting.md)
 - [Point-in-time market data and ingestion](docs/market-data.md)
 - [Durable job API and runtime](docs/job-runtime.md)
 - [Simulation benchmarks](docs/benchmarks.md)

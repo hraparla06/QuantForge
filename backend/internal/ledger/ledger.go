@@ -162,6 +162,29 @@ func (e Event) valid() bool {
 	return unused == (Event{})
 }
 
+func reversible(entry Entry) bool {
+	if !entry.Event.valid() || len(entry.Postings) > 6 ||
+		entry.PositionDelta.Quantity < -Limit || entry.PositionDelta.Quantity > Limit ||
+		entry.PositionDelta.Basis < -Limit || entry.PositionDelta.Basis > Limit {
+		return false
+	}
+	if (entry.Instrument != "" && !ValidID(entry.Instrument)) ||
+		(entry.Instrument == "" && entry.PositionDelta != (Position{})) {
+		return false
+	}
+	var total int64
+	seen := make(map[Account]bool)
+	for _, posting := range entry.Postings {
+		if !validAccount(posting.Account) || seen[posting.Account] ||
+			posting.Cents < -Limit || posting.Cents > Limit || posting.Cents == 0 {
+			return false
+		}
+		seen[posting.Account] = true
+		total += posting.Cents
+	}
+	return total == 0
+}
+
 func build(state State, event Event, previous *Entry) (Entry, error) {
 	if !event.valid() {
 		return Entry{}, ErrInvalid
@@ -227,7 +250,7 @@ func build(state State, event Event, previous *Entry) (Entry, error) {
 		entry.Instrument = event.Instrument
 		entry.PositionDelta.Quantity = quantity - position.Quantity
 	case Reversal:
-		if previous == nil || previous.Event.ID != event.Reverses || previous.Event.Kind == Reversal {
+		if previous == nil || previous.Event.ID != event.Reverses || previous.Event.Kind == Reversal || !reversible(*previous) {
 			return Entry{}, ErrReversal
 		}
 		entry.Instrument = previous.Instrument

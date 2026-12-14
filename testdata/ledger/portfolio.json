@@ -1,0 +1,11 @@
+[
+  {"id":"opening-cash","kind":"deposit","amount":10000},
+  {"id":"opening-holding","kind":"opening","instrument":"synthetic:xyz","quantity":1000000,"amount":1200},
+  {"id":"purchase-a","kind":"buy","instrument":"synthetic:abc","quantity":1000000,"price":3000,"fee":25},
+  {"id":"purchase-b","kind":"buy","instrument":"synthetic:abc","quantity":1000000,"price":4000},
+  {"id":"sale","kind":"sell","instrument":"synthetic:abc","quantity":1000000,"price":4500,"fee":50},
+  {"id":"dividend","kind":"dividend","instrument":"synthetic:abc","amount":100},
+  {"id":"cancel-dividend","kind":"reversal","reverses":"dividend"},
+  {"id":"replacement-dividend","kind":"dividend","instrument":"synthetic:abc","amount":90},
+  {"id":"two-for-one","kind":"split","instrument":"synthetic:abc","numerator":2,"denominator":1}
+]
