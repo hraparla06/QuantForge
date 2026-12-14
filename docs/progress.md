@@ -242,3 +242,15 @@ Added a disposable PostgreSQL stop/start drill to the release checks and CI.
 a direct invocation with an unrelated container. The engine, API, and worker
 built. Sandbox Docker socket access blocked the integration run before the
 database was created.
+
+### Live research verification
+
+The PostgreSQL outage drill passed on the Mac. Liveness remained available
+during the restart, readiness recovered, and the verified run result was
+unchanged.
+
+`make check eval-research` passed. The five-case synthetic evaluation
+returned zero false positives. The new live smoke refused a malformed
+digest and returned a failing status on lexical fallback. A successful
+live generation remains unverified because the sandbox denied the local
+Ollama connection.

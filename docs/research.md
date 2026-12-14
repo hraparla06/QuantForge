@@ -86,3 +86,18 @@ expected numeric claims, zero false positives, and complete recall, citation
 support and abstention accuracy on this corpus. Median local fixture execution
 was approximately 0.06 ms on the Mac. This measurement is for rule-based fixture
 execution. No genuine Ollama inference or production-corpus accuracy is implied.
+
+### Live smoke test
+
+With Ollama running locally and the pinned model installed, run:
+
+```sh
+QF_OLLAMA_MODEL_DIGEST='full-lowercase-digest' make test-ollama
+```
+
+Replace the placeholder with the digest of the installed
+`qwen2.5:1.5b` model. The target uses the synthetic fixture and requires a
+response through the live provider. It fails if the worker falls back to
+lexical extraction. The output summarizes elapsed time, verified event
+count, and abstentions. A model may abstain and still pass the connectivity
+test. Use `make eval-research` for labeled extraction and citation checks.
