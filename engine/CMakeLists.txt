@@ -1,6 +1,15 @@
 cmake_minimum_required(VERSION 3.25)
 project(QuantForgeEngine VERSION 0.0.0 LANGUAGES CXX)
 
+option(QF_SANITIZERS "Enable address and undefined behavior sanitizers" OFF)
+if(QF_SANITIZERS)
+    if(NOT CMAKE_CXX_COMPILER_ID MATCHES "^(AppleClang|Clang|GNU)$")
+        message(FATAL_ERROR "QF_SANITIZERS requires Clang or GCC")
+    endif()
+    add_compile_options(-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer)
+    add_link_options(-fsanitize=address,undefined)
+endif()
+
 find_package(simdjson CONFIG REQUIRED)
 if(simdjson_VERSION VERSION_LESS 3.6)
     message(FATAL_ERROR "simdjson 3.6 or newer is required")

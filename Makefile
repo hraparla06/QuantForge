@@ -131,3 +131,9 @@ test-dashboard: dashboard-data
 .PHONY: test-recovery
 test-recovery: engine api worker
 	bash scripts/test-db.sh --worker-crash
+
+.PHONY: test-sanitizers
+test-sanitizers:
+	cmake -S engine -B build/sanitizers $(CMAKE_ARGS) -DCMAKE_BUILD_TYPE=Debug -DQF_SANITIZERS=ON
+	cmake --build build/sanitizers
+	ctest --test-dir build/sanitizers --output-on-failure
