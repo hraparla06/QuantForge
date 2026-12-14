@@ -1,8 +1,10 @@
 package api
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -102,5 +104,43 @@ func TestRunRejectsCorruptReportUntilRestored(t *testing.T) {
 		if response.Code != check.status || !strings.Contains(response.Body.String(), check.want) {
 			t.Fatalf("got HTTP %d: %s", response.Code, response.Body)
 		}
+	}
+}
+
+func TestMutationLogsCorrelateWithoutRequestData(t *testing.T) {
+	artifacts, err := storage.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	var logs bytes.Buffer
+	handler := NewLoggedRuntimeHandler(&queueStub{}, artifacts, slog.New(slog.NewJSONHandler(&logs, nil)))
+	body := `{"schema_version":1,"annual_drift":[0.05],"annual_covariance":[[0.04]],"weights":[1],"paths":10,"steps":2,"seed":941128}`
+	ids := make(map[string]bool)
+	for range 2 {
+		request := httptest.NewRequest(http.MethodPost, "/api/v1/simulations?private-query", strings.NewReader(body))
+		request.Header.Set("Idempotency-Key", "private-key")
+		request.Header.Set("X-Request-ID", "private-client-id")
+		response := httptest.NewRecorder()
+		handler.ServeHTTP(response, request)
+		id := response.Header().Get("X-Request-ID")
+		if response.Code != http.StatusAccepted || id == "" || id == "private-client-id" || ids[id] {
+			t.Fatalf("unexpected response: status=%d id=%q", response.Code, id)
+		}
+		ids[id] = true
+	}
+	if strings.Contains(logs.String(), "private") || strings.Contains(logs.String(), "941128") {
+		t.Fatal("mutation logs included request data")
+	}
+	decoder := json.NewDecoder(&logs)
+	for range 2 {
+		var record map[string]any
+		if err := decoder.Decode(&record); err != nil {
+			t.Fatal(err)
+		}
+		id, _ := record["request_id"].(string)
+		if !ids[id] || record["operation"] != "submit" || record["job_id"] != "job" || record["run_id"] != "run" {
+			t.Fatalf("unexpected mutation log: %v", record)
+		}
+		delete(ids, id)
 	}
 }

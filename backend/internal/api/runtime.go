@@ -2,9 +2,11 @@ package api
 
 import (
 	"bytes"
+	"crypto/rand"
 	"encoding/json"
 	"errors"
 	"io"
+	"log/slog"
 	"net/http"
 	"strings"
 
@@ -15,19 +17,42 @@ import (
 type runtimeAPI struct {
 	queue     scheduler.Queue
 	artifacts *storage.Artifacts
+	logger    *slog.Logger
 }
 
 func NewRuntimeHandler(queue scheduler.Queue, artifacts *storage.Artifacts) http.Handler {
-	service := runtimeAPI{queue: queue, artifacts: artifacts}
+	return NewLoggedRuntimeHandler(queue, artifacts, nil)
+}
+
+func NewLoggedRuntimeHandler(queue scheduler.Queue, artifacts *storage.Artifacts, logger *slog.Logger) http.Handler {
+	service := runtimeAPI{queue: queue, artifacts: artifacts, logger: logger}
 	mux := http.NewServeMux()
 	mux.Handle("/", NewHandler())
 	mux.HandleFunc("GET /readyz", service.ready)
-	mux.HandleFunc("POST /api/v1/simulations", service.submit)
+	mux.HandleFunc("POST /api/v1/simulations", service.traceMutation(service.submit))
 	mux.HandleFunc("GET /api/v1/jobs/{id}", service.job)
-	mux.HandleFunc("POST /api/v1/jobs/{id}/cancel", service.cancel)
+	mux.HandleFunc("POST /api/v1/jobs/{id}/cancel", service.traceMutation(service.cancel))
 	mux.HandleFunc("GET /api/v1/runs/{id}", service.run)
-	mux.HandleFunc("POST /api/v1/runs/{id}/replay", service.replay)
+	mux.HandleFunc("POST /api/v1/runs/{id}/replay", service.traceMutation(service.replay))
 	return mux
+}
+
+func (a runtimeAPI) traceMutation(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if a.logger != nil {
+			w.Header().Set("X-Request-ID", rand.Text())
+		}
+		next(w, r)
+	}
+}
+
+func (a runtimeAPI) mutationResult(w http.ResponseWriter, r *http.Request, operation string, status int, job scheduler.Job, err error) {
+	if a.logger != nil && err == nil {
+		a.logger.InfoContext(r.Context(), "job_mutation",
+			"request_id", w.Header().Get("X-Request-ID"), "operation", operation,
+			"job_id", job.ID, "run_id", job.RunID, "attempt", job.Attempt, "status", job.Status)
+	}
+	result(w, status, job, err)
 }
 
 func send(w http.ResponseWriter, status int, body any) {
@@ -136,7 +161,7 @@ func (a runtimeAPI) submit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	job, err := a.queue.Submit(r.Context(), "simulate", idempotency, inputHash)
-	result(w, http.StatusAccepted, job, err)
+	a.mutationResult(w, r, "submit", http.StatusAccepted, job, err)
 }
 
 func (a runtimeAPI) job(w http.ResponseWriter, r *http.Request) {
@@ -146,7 +171,7 @@ func (a runtimeAPI) job(w http.ResponseWriter, r *http.Request) {
 
 func (a runtimeAPI) cancel(w http.ResponseWriter, r *http.Request) {
 	job, err := a.queue.Cancel(r.Context(), r.PathValue("id"))
-	result(w, http.StatusOK, job, err)
+	a.mutationResult(w, r, "cancel", http.StatusOK, job, err)
 }
 
 func (a runtimeAPI) run(w http.ResponseWriter, r *http.Request) {
@@ -185,5 +210,5 @@ func (a runtimeAPI) replay(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	job, err := a.queue.Submit(r.Context(), "replay:"+run.RunID+":"+run.EngineID, idempotency, run.InputHash)
-	result(w, http.StatusAccepted, job, err)
+	a.mutationResult(w, r, "replay", http.StatusAccepted, job, err)
 }

@@ -5,8 +5,10 @@ import (
 	"flag"
 	"fmt"
 	"log"
+	"log/slog"
 	"net"
 	"net/http"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -31,7 +33,8 @@ func main() {
 		log.Fatal(err)
 	}
 	defer lock.Close()
-	handler := api.NewRuntimeHandler(scheduler.NewPostgres(), artifacts)
+	logger := slog.New(slog.NewJSONHandler(os.Stderr, nil))
+	handler := api.NewLoggedRuntimeHandler(scheduler.NewPostgres(), artifacts, logger)
 
 	if *dashboard != "" {
 		handler = api.Dashboard(handler, *dashboard, *reports)
