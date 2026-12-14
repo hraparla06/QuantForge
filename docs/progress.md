@@ -201,3 +201,20 @@ were pushed through `b9be3ff`. Added a worker crash drill that uses a real
 worker and disposable PostgreSQL. `make check` passed and the recovery target
 built the engine, API, and worker. The sandbox denied access to the Docker
 socket before the new crash drill could run.
+
+### Artifact failure coverage
+
+The Mac worker crash drill passed. The replacement worker reclaimed the
+expired lease on attempt two and the API returned the verified report. Both
+recovery commits were pushed through `cd58171`.
+
+The new race-tested checks verify that the API rejects modified report bytes
+until the original bytes are restored, and that the worker requests a retry
+without publishing when the output path is obstructed. After the obstruction
+is removed, a second attempt publishes a valid artifact. The worker test
+uses a queue stub and real filesystem storage.
+
+A fresh checkout with the artifact tests passed `bash scripts/bootstrap.sh
+--no-db` and `make check test test-dashboard QF_NATIVE_DB=1` on macOS.
+The native build used the scalar covariance fallback because Eigen was
+unavailable. This run also regenerated the advanced quant benchmark report.

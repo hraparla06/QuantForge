@@ -27,7 +27,9 @@ the [disposable database instructions](architecture.md#native-postgresql).
 | Fault | Invariant | Check |
 | --- | --- | --- |
 | Worker loses its lease | A stale attempt cannot publish | Go worker test and PostgreSQL integration |
-| Input artifact bytes change | The worker records the hash failure | Go worker test |
+| Input artifact is unavailable | The worker records the failure | Go worker test |
+| Result bytes change at the stored digest | The API returns 503 until the valid bytes are restored | Go HTTP handler test |
+| The result path cannot be written | No result is published, and a later attempt succeeds after the obstruction is removed | Go worker test with real artifact storage |
 | Outbox event is delivered again | Duplicate and stale delivery cannot create another inbox entry | PostgreSQL market-data integration |
 | Migration transaction fails | Partial writes roll back | PostgreSQL smoke harness |
 
