@@ -234,3 +234,11 @@ The benchmark client passed its success, duplicate-run, and failed-job tests.
 The full target built the API, worker, and engine, then stopped at Docker socket
 access in the sandbox. No end-to-end latency data was collected here. A
 three-job smoke run is configured in CI.
+
+### Database restart drill
+
+Added a disposable PostgreSQL stop/start drill to the release checks and CI.
+`make check` passed, and the guard rejected the native database path and
+a direct invocation with an unrelated container. The engine, API, and worker
+built. Sandbox Docker socket access blocked the integration run before the
+database was created.
