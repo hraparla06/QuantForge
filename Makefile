@@ -78,3 +78,15 @@ demo-backtest: backtest
 	build/quantforge-backtest run testdata/golden/replay.json momentum > build/backtest-report.json
 	build/quantforge-backtest walk testdata/golden/replay.json > build/walk-forward-report.json
 	@echo "Backtest reports written to build/backtest-report.json and build/walk-forward-report.json"
+
+.PHONY: research demo-research eval-research
+research:
+	mkdir -p build
+	cd backend && go build -o ../build/quantforge-research ./cmd/research
+
+demo-research: research
+	build/quantforge-research run testdata/intelligence/request.json > build/research-receipt.json
+	@echo "Research receipt written to build/research-receipt.json"
+
+eval-research:
+	PYTHONPATH=research .venv/bin/python -m intelligence.evaluation testdata/intelligence/evaluation.json

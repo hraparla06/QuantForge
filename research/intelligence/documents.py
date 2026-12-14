@@ -7,13 +7,15 @@ import re
 from urllib.parse import urlsplit
 
 IDENT = re.compile(r"[A-Za-z0-9][A-Za-z0-9:._/-]{0,127}\Z")
+INSTANT = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})\Z")
+EXAMPLE_CONTEXT = re.compile(r"\b(hypothetical|illustrative|fictional|example|simulation)\b|not an issuer statement", re.I)
 WORD = re.compile(r"[a-z0-9]+")
 MAX_CONTENT = 24_000
 MAX_DOCUMENTS = 24
 
 
 def instant(text):
-    if not isinstance(text, str) or "T" not in text or len(text) > 40:
+    if not isinstance(text, str) or not INSTANT.fullmatch(text):
         raise ValueError("expected a timezone-aware publication instant")
     value = datetime.fromisoformat(text.replace("Z", "+00:00"))
     if value.tzinfo is None:
@@ -26,7 +28,9 @@ class SectionHTML(HTMLParser):
         "address", "article", "br", "caption", "div", "h1", "h2", "h3", "h4",
         "li", "p", "section", "table", "td", "th", "tr",
     }
-    HIDDEN = {"script", "style", "template", "ix:hidden", "ix:header", "noscript"}
+    HIDDEN = {"script", "style", "template", "ix:hidden", "ix:header", "noscript", "blockquote", "q"}
+    VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input",
+            "link", "meta", "param", "source", "track", "wbr"}
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -34,9 +38,16 @@ class SectionHTML(HTMLParser):
         self.hidden = []
 
     def handle_starttag(self, tag, attrs):
-        if tag in self.HIDDEN:
-            self.hidden.append(tag)
-        if not self.hidden and tag in self.BLOCKS:
+        attributes = dict(attrs)
+        style = re.sub(r"\s+", "", attributes.get("style") or "").lower()
+        suppressed = (tag in self.HIDDEN or "hidden" in attributes or
+                      (attributes.get("aria-hidden") or "").lower() == "true" or
+                      "display:none" in style or "visibility:hidden" in style)
+        if self.hidden or suppressed:
+            if tag not in self.VOID:
+                self.hidden.append(tag)
+            return
+        if tag in self.BLOCKS:
             self.parts.append("\n")
 
     def handle_endtag(self, tag):
@@ -99,9 +110,11 @@ def sections(documents):
     output = []
     for doc in documents:
         offset = 0
+        prior_is_example = False
         for line in doc["text"].splitlines():
             end = offset + len(line)
-            if len(line) <= 1400:
+            in_example = bool(EXAMPLE_CONTEXT.search(line))
+            if len(line) <= 1400 and not prior_is_example and not in_example:
                 output.append({
                     "id": doc["id"], "start": offset, "end": end, "quote": line,
                     "url": doc["url"], "accession": doc["accession"],
@@ -109,6 +122,7 @@ def sections(documents):
                     "text_sha256": doc["text_sha256"], "source_sha256": doc["source_sha256"],
                 })
             offset = end + 1
+            prior_is_example = in_example
     return output
 
 

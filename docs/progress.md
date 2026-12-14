@@ -122,3 +122,22 @@ market catalog because opening-price availability must be explicit.
   future publications, holdout isolation, split-adjusted factors, fractional
   liquidation, costs, missing opening quotes, and pinned-run reproducibility.
 - `make test-integration` remains blocked by Docker socket permissions.
+
+## Stage 7
+
+Implemented a point-in-time evidence worker with content hashes, line-addressed
+citations, exact-match proposals, abstention, deterministic ratio-based thesis
+revisions, optional digest-pinned local Ollama proposals, and a PostgreSQL FTS
+index. Model output remains unverified until its offered source span supports it.
+The offline fixture path uses the standard library. Optional embeddings and a
+broader filing corpus are deferred.
+
+- `make check`, `make test`, `make demo-research` and `make eval-research`
+  passed. The Go suite verified deterministic immutable receipts and linked
+  thesis revisions. The five-case synthetic evaluation had two expected
+  extractions, zero false positives, and full citation support.
+- Review-driven tests cover hidden HTML, hypothetical framing, timestamp
+  precision, unsupported numbers and citations outside the model prompt.
+- Docker socket and Ollama loopback access were denied in this session. The
+  PostgreSQL FTS test is gated on disposable PostgreSQL, and the genuine
+  Ollama path remains unverified. The model-unavailable fallback passed.

@@ -67,6 +67,7 @@ risk report to `build/risk-report.json` and needs neither a running database nor
 
 ## Documentation
 
+- [Local evidence research and thesis revisions](docs/research.md)
 - [Historical replay and backtesting](docs/backtesting.md)
 - [Portfolio accounting and reconciliation](docs/accounting.md)
 - [Point-in-time market data and ingestion](docs/market-data.md)

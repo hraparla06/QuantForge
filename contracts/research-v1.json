@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "QuantForge research worker v1",
+  "type": "object",
+  "required": ["version", "instrument", "as_of", "snapshot_ids", "documents", "query", "provider", "top_k"],
+  "additionalProperties": false,
+  "$defs": {
+    "identity": {"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9:._/-]{0,127}$"},
+    "instant": {"type":"string","format":"date-time"},
+    "document": {
+      "type":"object",
+      "additionalProperties": false,
+      "required":["id","instrument","url","accession","known_at","published_at","format","content"],
+      "properties":{
+        "id":{"$ref":"#/$defs/identity"},
+        "instrument":{"$ref":"#/$defs/identity"},
+        "url":{"type":"string","maxLength":2048},
+        "accession":{"type":["string","null"]},
+        "known_at":{"$ref":"#/$defs/instant"},
+        "published_at":{"$ref":"#/$defs/instant"},
+        "format":{"enum":["text","html"]},
+        "content":{"type":"string","minLength":1,"maxLength":24000}
+      }
+    }
+  },
+  "properties": {
+    "version":{"const":1},
+    "instrument":{"$ref":"#/$defs/identity"},
+    "as_of":{"$ref":"#/$defs/instant"},
+    "snapshot_ids":{"type":"array","maxItems":24,"uniqueItems":true,"items":{"$ref":"#/$defs/identity"}},
+    "documents":{"type":"array","maxItems":24,"items":{"$ref":"#/$defs/document"}},
+    "query":{"type":"string","minLength":1,"maxLength":256},
+    "provider":{"enum":["fixture","lexical","ollama"]},
+    "top_k":{"type":"integer","minimum":1,"maximum":12},
+    "model":{"const":"qwen2.5:1.5b"},
+    "model_digest":{"type":"string","pattern":"^[0-9a-f]{64}$"}
+  },
+  "allOf":[{"if":{"properties":{"provider":{"const":"ollama"}}},"then":{"required":["model","model_digest"]}}],
+  "$comment":"The coordinator may internally supply a previously stored thesis; clients select it by artifact hash."
+}
