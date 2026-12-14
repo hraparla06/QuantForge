@@ -173,3 +173,13 @@ Black–Scholes, CRR and three Monte Carlo estimators.
 - [Fixture benchmarks](benchmarks.md#advanced-quant-fixture-measurements)
   record measured timings and equal-budget pricing uncertainty.
   Checkpoint/resume, accelerators and live feeds remain deferred.
+
+## Stage 10
+
+Added the local workbench and qfctl. The workbench uses standard browser
+modules and CSS served by Go. The planned React/Vite build was not used
+because the installed Node binary failed to load llhttp. The dashboard
+reads generated synthetic reports and uses the existing job API for live
+submissions. The Go handler test, full test suite, CLI build, and report
+generation passed. The sandbox denied loopback binds, so browser smoke
+testing remains pending.

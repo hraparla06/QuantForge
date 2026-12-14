@@ -22,7 +22,7 @@ func run(args []string) error {
 	}
 	switch args[0] {
 	case "demo", "import", "backtest", "research":
-		commands := map[string][]string{"demo": {"make", "demo-backtest"}, "import": {"build/quantforge-market", "import-csv"}, "backtest": {"build/quantforge-backtest", "run"}, "research": {"build/quantforge-research", "run"}}
+		commands := map[string][]string{"demo": {"make", "dashboard-data"}, "import": {"build/quantforge-market", "import-csv"}, "backtest": {"build/quantforge-backtest", "run"}, "research": {"build/quantforge-research", "run"}}
 		expected := map[string]int{"demo": 1, "import": 2, "research": 2, "backtest": 3}
 		if len(args) != expected[args[0]] {
 			return errors.New("incorrect command arguments")

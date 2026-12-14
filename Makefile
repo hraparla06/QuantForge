@@ -117,3 +117,9 @@ benchmark-quant:
 qfctl: market backtest research
 	cd backend && go build -o ../build/qfctl ./cmd/qfctl
 
+dashboard-data: demo-backtest demo-research demo-scenario benchmark-quant ledger
+	build/quantforge-ledger replay testdata/ledger/portfolio.json > build/dashboard-portfolio.json
+	.venv/bin/python scripts/dashboard-data.py
+
+dashboard: dashboard-data api
+	build/quantforge-api -dashboard frontend -reports build

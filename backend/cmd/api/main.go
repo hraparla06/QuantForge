@@ -19,6 +19,8 @@ import (
 func main() {
 	port := flag.Int("port", 8080, "loopback HTTP port (0 selects a free port)")
 	artifactDir := flag.String("artifacts", "build/artifacts", "local content-addressed storage")
+	dashboard := flag.String("dashboard", "", "local dashboard asset directory")
+	reports := flag.String("reports", "build", "generated dashboard reports")
 	flag.Parse()
 	artifacts, err := storage.Open(*artifactDir)
 	if err != nil {
@@ -31,6 +33,9 @@ func main() {
 	defer lock.Close()
 	handler := api.NewRuntimeHandler(scheduler.NewPostgres(), artifacts)
 
+	if *dashboard != "" {
+		handler = api.Dashboard(handler, *dashboard, *reports)
+	}
 	listener, err := net.Listen("tcp4", net.JoinHostPort("127.0.0.1", strconv.Itoa(*port)))
 	if err != nil {
 		log.Fatal(err)
@@ -44,10 +49,12 @@ func main() {
 				host = r.Host
 			}
 			if (host != "127.0.0.1" && !strings.EqualFold(host, "localhost")) ||
-				r.Header.Get("Origin") != "" {
+				(r.Header.Get("Origin") != "" && r.Header.Get("Origin") != "http://"+r.Host) {
 				http.Error(w, "local clients only", http.StatusForbidden)
 				return
 			}
+			w.Header().Set("X-Content-Type-Options", "nosniff")
+			w.Header().Set("Content-Security-Policy", "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
 			handler.ServeHTTP(w, r)
 		}),
 		ReadHeaderTimeout: 5 * time.Second,
