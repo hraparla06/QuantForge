@@ -49,5 +49,8 @@ func (c Catalog) AsOf(ctx context.Context, hash string, cutoff time.Time, mode m
 	if err = json.Unmarshal(data, &manifest); err != nil || manifest.Version != 1 || manifest.RevisionIDs == nil {
 		return nil, errors.New("invalid snapshot manifest")
 	}
+	if err = c.Store.CheckSnapshot(ctx, hash, manifest.Instrument, manifest.RevisionIDs); err != nil {
+		return nil, err
+	}
 	return c.Store.AsOf(ctx, manifest.Instrument, manifest.RevisionIDs, cutoff, mode)
 }

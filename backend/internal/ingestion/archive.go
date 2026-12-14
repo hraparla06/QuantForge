@@ -16,6 +16,9 @@ func Archive(ctx context.Context, artifacts *storage.Artifacts, store marketdata
 	if err != nil {
 		return 0, err
 	}
+	if err = store.StageImport(ctx, hash); err != nil {
+		return 0, err
+	}
 	rows, err := parse(raw)
 	if err != nil {
 		return 0, errors.Join(err, store.Quarantine(ctx, hash))

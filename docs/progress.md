@@ -74,3 +74,21 @@ values. It requires no additional Go modules and has per-operation startup cost.
   API–worker–PostgreSQL demo remain unverified here. The PostgreSQL test covers
   forced expiry and stale-attempt fencing when executed. Replay pins the binary
   digest while requiring a compatible dynamic dependency environment.
+
+## Stage 4
+
+Implemented revision-aware market storage, CSV import and offline fixture
+inspection, immutable snapshot membership, public and observed availability
+queries, SEC accession-linked facts, permitted RSS metadata, and leased outbox
+delivery to a deduplicated internal inbox. The market CLI and artifacts remain
+local. Optional FRED and market-vendor adapters were deferred.
+
+- `make check`, `make test`, `make market` and offline CSV inspection passed.
+  Go tests cover revision identity and availability boundaries, adjustment
+  validation, SEC amendment linkage, provider retry/cache policy and RSS
+  redaction. Independent review findings on timestamp precision, stored feed
+  content, item edits and snapshot membership were addressed.
+- `make test-integration` was blocked by Docker socket permissions. Real
+  PostgreSQL ingestion, lease recovery, dedupe and fixture EXPLAIN ANALYZE
+  remain pending. The integration harness contains these checks. Live SEC and
+  RSS fetching was not exercised in this session.

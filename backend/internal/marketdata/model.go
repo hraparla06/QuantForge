@@ -28,6 +28,8 @@ type Instrument struct {
 }
 
 type Revision struct {
+	RawHash          string            `json:"raw_hash,omitempty"`
+	Ingested         time.Time         `json:"ingested,omitzero"`
 	ID               string            `json:"id"`
 	Instrument       Instrument        `json:"instrument"`
 	Provider         string            `json:"provider"`
@@ -70,6 +72,7 @@ func (r Revision) Normalize() (Revision, error) {
 	if err != nil || date.Year() == 0 || !currency.MatchString(r.Instrument.Currency) ||
 		!content(r.ProviderID, 256) || !content(r.ProviderRevision, 256) ||
 		r.Published.IsZero() || r.Known.IsZero() || r.Known.Before(r.Published) ||
+		r.Published.Nanosecond()%1000 != 0 || r.Known.Nanosecond()%1000 != 0 ||
 		r.Published.Year() < 1 || r.Known.Year() > 9999 {
 		return Revision{}, errors.New("invalid revision identity or timestamps")
 	}
@@ -83,6 +86,8 @@ func (r Revision) Normalize() (Revision, error) {
 	if !r.validValue() {
 		return Revision{}, errors.New("invalid revision value or adjustment basis")
 	}
+	r.RawHash = ""
+	r.Ingested = time.Time{}
 	r.Published = r.Published.UTC()
 	r.Known = r.Known.UTC()
 	identity := r

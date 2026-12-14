@@ -82,3 +82,12 @@ root="$PWD"
 if [[ ${1:-} == --demo ]]; then
     bash scripts/demo-job.sh
 fi
+
+for run in 1 2; do
+    sql < database/migrations/0003_market_data.sql
+    [[ $(sql -c 'SELECT string_agg(version::text,chr(44) ORDER BY version) FROM quantforge.schema_migrations') == 1,2,3 ]]
+done
+(
+    cd backend
+    QF_TEST_POSTGRES=1 GOTOOLCHAIN=local GOCACHE="$root/build/go-cache" go test ./internal/marketdata -run '^TestMarketPostgres$' -count=1 -v
+)

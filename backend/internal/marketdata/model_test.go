@@ -26,6 +26,11 @@ func TestRevisionIdentityAndAvailability(t *testing.T) {
 		!first.AvailableAt(first.Known, Observed) {
 		t.Fatal("incorrect publication and observation cutoffs")
 	}
+	revision.Published = published.Add(time.Nanosecond)
+	if _, err := revision.Normalize(); err == nil {
+		t.Fatal("unsafe sub-microsecond publication accepted")
+	}
+	revision.Published = published
 	revision.Value["close"] = "NaN"
 	if _, err := revision.Normalize(); err == nil {
 		t.Fatal("accepted an invalid bar")

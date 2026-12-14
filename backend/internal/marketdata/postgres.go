@@ -82,12 +82,20 @@ func (s Store) Import(ctx context.Context, rawHash string, revisions []Revision)
 	return count, err
 }
 
+func (s Store) StageImport(ctx context.Context, rawHash string) error {
+	return s.recordImport(ctx, rawHash, "staged")
+}
+
 func (s Store) Quarantine(ctx context.Context, rawHash string) error {
+	return s.recordImport(ctx, rawHash, "quarantined")
+}
+
+func (s Store) recordImport(ctx context.Context, rawHash, outcome string) error {
 	if !digestID(rawHash) {
 		return errors.New("invalid raw artifact identity")
 	}
 	_, err := s.SQL.Query(ctx, "INSERT INTO quantforge.market_imports(raw_hash,outcome) VALUES ("+
-		scheduler.SQLText(rawHash)+",'quarantined') ON CONFLICT DO NOTHING")
+		scheduler.SQLText(rawHash)+","+scheduler.SQLText(outcome)+") ON CONFLICT DO NOTHING")
 	return err
 }
 
@@ -119,36 +127,70 @@ func (s Store) RegisterSnapshot(ctx context.Context, hash string, count int) err
 	return err
 }
 
+func (s Store) CheckSnapshot(ctx context.Context, hash, instrument string, ids []string) error {
+	if !digestID(hash) || !identifier.MatchString(instrument) || len(ids) > MaxSnapshot {
+		return errors.New("invalid snapshot identity")
+	}
+	data, err := json.Marshal(ids)
+	if err != nil {
+		return err
+	}
+	output, err := s.SQL.Query(ctx, fmt.Sprintf(`SELECT EXISTS (
+        SELECT 1 FROM quantforge.market_snapshots
+        WHERE manifest_hash=%s AND revised_count=%d AND revised_count=(
+            SELECT count(DISTINCT r.id) FROM quantforge.market_revisions r
+            JOIN jsonb_array_elements_text(%s::jsonb) AS member(id) ON member.id=r.id
+            WHERE instrument=%s
+        )
+    )`, scheduler.SQLText(hash), len(ids), scheduler.SQLText(string(data)), scheduler.SQLText(instrument)))
+	if err != nil {
+		return err
+	}
+	if string(output) != "t" {
+		return errors.New("snapshot is not registered or has missing members")
+	}
+	return nil
+}
+
 // AsOf returns the latest eligible release for each provider series and
 // effective date, restricted to the immutable manifest membership.
-func (s Store) AsOf(ctx context.Context, instrument string, ids []string, cutoff time.Time, mode Availability) ([]Revision, error) {
+func asOfSQL(instrument string, ids []string, cutoff time.Time, mode Availability) (string, error) {
 	if !identifier.MatchString(instrument) || len(ids) > MaxSnapshot || cutoff.IsZero() ||
 		(mode != Public && mode != Observed) {
-		return nil, errors.New("invalid point-in-time query")
+		return "", errors.New("invalid point-in-time query")
 	}
 	for _, id := range ids {
 		if !digestID(id) {
-			return nil, errors.New("invalid manifest entry")
+			return "", errors.New("invalid manifest entry")
 		}
 	}
 	if len(ids) == 0 {
-		return []Revision{}, nil
+		return "SELECT '[]'::json", nil
 	}
 	members, err := json.Marshal(ids)
 	if err != nil {
-		return nil, err
+		return "", err
 	}
-	at := scheduler.SQLText(cutoff.UTC().Format(time.RFC3339Nano)) + "::timestamptz"
+	at := scheduler.SQLText(cutoff.UTC().Truncate(time.Microsecond).Format(time.RFC3339Nano)) + "::timestamptz"
 	condition := ""
 	if mode == Observed {
 		condition = " AND r.known<=" + at
 	}
-	query := fmt.Sprintf(`SELECT COALESCE(json_agg(document ORDER BY id),'[]') FROM (
-		SELECT DISTINCT ON (provider,kind,series,effective) r.id, document FROM quantforge.market_revisions r
+	return fmt.Sprintf(`SELECT COALESCE(json_agg(document ORDER BY id),'[]') FROM (
+		SELECT DISTINCT ON (provider,kind,series,effective) r.id,
+        document || jsonb_build_object('ingested',r.ingested,'raw_hash',r.raw_hash) AS document
+        FROM quantforge.market_revisions r
 		JOIN jsonb_array_elements_text(%s::jsonb) AS member(id) ON member.id=r.id
 		WHERE r.instrument=%s AND r.published<=%s%s
 		ORDER BY provider,kind,series,effective,published DESC,r.id DESC
-	) selected`, scheduler.SQLText(string(members)), scheduler.SQLText(instrument), at, condition)
+	) selected`, scheduler.SQLText(string(members)), scheduler.SQLText(instrument), at, condition), nil
+}
+
+func (s Store) AsOf(ctx context.Context, instrument string, ids []string, cutoff time.Time, mode Availability) ([]Revision, error) {
+	query, err := asOfSQL(instrument, ids, cutoff, mode)
+	if err != nil {
+		return nil, err
+	}
 	output, err := s.SQL.Query(ctx, query)
 	if err != nil {
 		return nil, err

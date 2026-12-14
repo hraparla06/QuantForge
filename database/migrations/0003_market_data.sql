@@ -43,7 +43,7 @@ CREATE TABLE IF NOT EXISTS quantforge.market_inbox (
 
 CREATE TABLE IF NOT EXISTS quantforge.market_imports (
     raw_hash text NOT NULL CHECK (raw_hash ~ '^[0-9a-f]{64}$'),
-    outcome text NOT NULL CHECK (outcome IN ('accepted','quarantined')),
+    outcome text NOT NULL CHECK (outcome IN ('staged','accepted','quarantined')),
     ingested timestamptz NOT NULL DEFAULT clock_timestamp(),
     PRIMARY KEY (raw_hash,outcome)
 );
