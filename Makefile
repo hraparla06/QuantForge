@@ -137,3 +137,7 @@ test-sanitizers:
 	cmake -S engine -B build/sanitizers $(CMAKE_ARGS) -DCMAKE_BUILD_TYPE=Debug -DQF_SANITIZERS=ON
 	cmake --build build/sanitizers
 	ctest --test-dir build/sanitizers --output-on-failure
+
+.PHONY: benchmark-api
+benchmark-api:
+	cd backend && go test ./internal/api -run '^$$' -bench '^BenchmarkAPIHandler$$' -benchtime=2000x -count=5
