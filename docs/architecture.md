@@ -1,6 +1,6 @@
 # QuantForge architecture
 
-Stage 0 consists of a Go HTTP liveness endpoint, C++ version command, Python reference package and PostgreSQL migration harness. Stage 1 adds a serial C++ risk library and local file CLI, with an independent Python reference. The [README](../README.md) shows the target architecture. [Progress](progress.md) records operational verification.
+Stage 0 consists of a Go HTTP liveness endpoint, C++ version command, Python reference package and PostgreSQL migration harness. Stage 1 adds a serial C++ risk library and local file CLI, with an independent Python reference. The [job runtime](job-runtime.md) adds a PostgreSQL queue, Go worker, and immutable simulation artifacts. The [README](../README.md) shows the target architecture. [Progress](progress.md) records operational verification.
 
 ## Ownership and execution
 

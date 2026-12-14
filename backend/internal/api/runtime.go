@@ -1,6 +1,7 @@
 package api
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"io"
@@ -70,6 +71,40 @@ func key(w http.ResponseWriter, r *http.Request) (string, bool) {
 	return value, true
 }
 
+func decodeRequest(body []byte) (scheduler.Request, error) {
+	var request scheduler.Request
+	decoder := json.NewDecoder(bytes.NewReader(body))
+	token, err := decoder.Token()
+	if err != nil || token != json.Delim('{') {
+		return request, scheduler.ErrInvalid
+	}
+	fields := make(map[string]json.RawMessage, 7)
+	for decoder.More() {
+		token, err := decoder.Token()
+		name, ok := token.(string)
+		if err != nil || !ok || fields[name] != nil {
+			return request, scheduler.ErrInvalid
+		}
+		var value json.RawMessage
+		if decoder.Decode(&value) != nil || bytes.Equal(value, []byte("null")) {
+			return request, scheduler.ErrInvalid
+		}
+		fields[name] = value
+	}
+	if _, err := decoder.Token(); err != nil || decoder.Decode(new(any)) != io.EOF {
+		return request, scheduler.ErrInvalid
+	}
+	for _, name := range []string{"schema_version", "annual_drift", "annual_covariance", "weights", "paths", "steps", "seed"} {
+		if fields[name] == nil {
+			return request, scheduler.ErrInvalid
+		}
+	}
+	if len(fields) != 7 || json.Unmarshal(body, &request) != nil {
+		return request, scheduler.ErrInvalid
+	}
+	return request, request.Validate()
+}
+
 func (a runtimeAPI) submit(w http.ResponseWriter, r *http.Request) {
 	idempotency, ok := key(w, r)
 	if !ok {
@@ -85,10 +120,8 @@ func (a runtimeAPI) submit(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
-	var request scheduler.Request
-	decoder := json.NewDecoder(strings.NewReader(string(body)))
-	decoder.DisallowUnknownFields()
-	if decoder.Decode(&request) != nil || decoder.Decode(new(any)) != io.EOF || request.Validate() != nil {
+	request, err := decodeRequest(body)
+	if err != nil {
 		sendError(w, http.StatusBadRequest, "invalid_simulation")
 		return
 	}

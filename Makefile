@@ -1,4 +1,4 @@
-.PHONY: doctor bootstrap check test engine api test-integration demo demo-risk benchmark
+.PHONY: doctor bootstrap check test engine api test-integration demo demo-risk benchmark worker
 
 export GOTOOLCHAIN := local
 export GOPROXY := off
@@ -30,15 +30,19 @@ api:
 
 test: engine
 	ctest --test-dir build/engine --output-on-failure
-	cd backend && go test ./... && go test -race ./...
+	cd backend && QF_TEST_ENGINE="$(CURDIR)/build/engine/quantforge-engine" go test ./... && QF_TEST_ENGINE="$(CURDIR)/build/engine/quantforge-engine" go test -race ./...
 	QF_TEST_ENGINE="$(CURDIR)/build/engine/quantforge-engine" PYTHONPATH=research .venv/bin/python -m unittest discover -s research/tests -v
 
 test-integration:
 	bash scripts/test-db.sh
 
-demo: engine api
+worker:
+	mkdir -p build
+	cd backend && go build -o ../build/quantforge-worker ./cmd/worker
+
+demo: engine api worker
 	bash scripts/smoke.sh
-	$(MAKE) test-integration
+	bash scripts/test-db.sh --demo
 
 demo-risk: engine
 	build/engine/quantforge-engine risk --input testdata/risk/one-asset.json --output build/risk-report.json

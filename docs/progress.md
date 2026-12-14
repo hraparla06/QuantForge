@@ -55,3 +55,22 @@ library. Asynchronous Go submission and worker integration remain future work.
 - [Benchmarks](benchmarks.md) records repeated Release builds and a completed
   50-asset, 100,000-path, 252-step scale run. Apple Clang 15 used the joined
   std::thread path. The std::jthread path and Stage 1 Eigen build remain unverified locally.
+
+## Stage 3
+
+Implemented the loopback Go API, canonical snapshot and result storage, PostgreSQL
+queue, standalone native worker, replay and offline orphan maintenance. The
+local PostgreSQL adapter uses psql subprocesses and fixed SQL with hex-encoded
+values. It requires no additional Go modules and has per-operation startup cost.
+
+- `make check`, `make test`, and both Go binary builds passed. This covers the
+  four CTest cases, 12 Python tests, Go unit/race tests, and Go-driven native
+  simulations, replay, subprocess output bounds, deadline/kill and artifact checks.
+- Independent review identified an output-cap bypass, a lock-sensitive expiry
+  cleanup, and a time-of-check issue in fencing. These were corrected before the
+  final run.
+- `make test-integration` could not start PostgreSQL. The workspace denied access
+  to the Docker socket. Real SQL contention, worker crash/restart and the full
+  API–worker–PostgreSQL demo remain unverified here. The PostgreSQL test covers
+  forced expiry and stale-attempt fencing when executed. Replay pins the binary
+  digest while requiring a compatible dynamic dependency environment.

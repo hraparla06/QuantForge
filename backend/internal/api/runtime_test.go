@@ -45,7 +45,9 @@ func TestAsyncSubmission(t *testing.T) {
 	}{
 		{"", body, 400}, {"same", body, 202}, {"same", "\n" + body, 202},
 		{"same", strings.Replace(body, "42", "43", 1), 409},
-		{"bad", body + "{}", 400}, {"bad", strings.Repeat(" ", 65537) + body, 413},
+		{"bad", body + "{}", 400},
+		{"bad", strings.Replace(body, ",\"seed\":42", "", 1), 400},
+		{"bad", strings.Replace(body, "\"seed\":42", "\"seed\":42,\"seed\":43", 1), 400}, {"bad", strings.Repeat(" ", 65537) + body, 413},
 	} {
 		response := post(request.key, request.payload)
 		if response.Code != request.status {

@@ -55,9 +55,13 @@ func (p *Postgres) row(ctx context.Context, sql string) (Job, error) {
 	if len(payload) == 0 {
 		return Job{}, ErrMissing
 	}
-	var job Job
-	err = json.Unmarshal(payload, &job)
-	return job, err
+	var row struct {
+		Job
+		Scope string `json:"scope"`
+	}
+	err = json.Unmarshal(payload, &row)
+	row.Job.Scope = row.Scope
+	return row.Job, err
 }
 
 func (p *Postgres) Ping(ctx context.Context) error {
@@ -77,12 +81,12 @@ func newID() string {
 }
 
 func (p *Postgres) Submit(ctx context.Context, scope, key, hash string) (Job, error) {
-	sql := fmt.Sprintf(`WITH row AS (
+	sql := fmt.Sprintf(`WITH returned AS (
 		INSERT INTO quantforge.jobs AS j (id,run_id,scope,idempotency_key,input_hash)
 		VALUES (%s::uuid,%s::uuid,%s,%s,%s)
 		ON CONFLICT (scope,idempotency_key) DO UPDATE SET idempotency_key=EXCLUDED.idempotency_key
 		RETURNING %s
-	) SELECT row_to_json(row) FROM row`, sqlText(newID()), sqlText(newID()), sqlText(scope),
+	) SELECT row_to_json(returned) FROM returned`, sqlText(newID()), sqlText(newID()), sqlText(scope),
 		sqlText(key), sqlText(hash), columns)
 	job, err := p.row(ctx, sql)
 	if err == nil && job.InputHash != hash {
@@ -100,9 +104,22 @@ func (p *Postgres) Run(ctx context.Context, id string) (Job, error) {
 }
 
 func (p *Postgres) Cancel(ctx context.Context, id string) (Job, error) {
-	return p.row(ctx, `WITH row AS (
+	return p.row(ctx, `WITH returned AS (
 		UPDATE quantforge.jobs SET
 			status=CASE WHEN status IN ('queued','running') THEN 'cancelled' ELSE status END,
 			lease_until=NULL WHERE id::text=`+sqlText(id)+` RETURNING `+columns+
-		") SELECT row_to_json(row) FROM row")
+		") SELECT row_to_json(returned) FROM returned")
+}
+
+// Referenced returns the immutable snapshot and published result identities.
+func (p *Postgres) Referenced(ctx context.Context) (map[string]bool, error) {
+	payload, err := p.query(ctx, "SELECT input_hash FROM quantforge.jobs UNION SELECT result_hash FROM quantforge.jobs WHERE result_hash IS NOT NULL")
+	if err != nil {
+		return nil, err
+	}
+	hashes := make(map[string]bool)
+	for _, hash := range strings.Fields(string(payload)) {
+		hashes[hash] = true
+	}
+	return hashes, nil
 }

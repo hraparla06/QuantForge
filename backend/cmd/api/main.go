@@ -24,6 +24,11 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	lock, err := artifacts.LockRuntime(false)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer lock.Close()
 	handler := api.NewRuntimeHandler(scheduler.NewPostgres(), artifacts)
 
 	listener, err := net.Listen("tcp4", net.JoinHostPort("127.0.0.1", strconv.Itoa(*port)))

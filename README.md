@@ -5,7 +5,7 @@ replay, and evidence-backed financial research. The serial risk engine analyzes 
 
 ## Proposed architecture
 
-The diagram describes the target system. The serial risk CLI and Python reference run locally. The Go API currently serves liveness and the database has a baseline migration.
+The diagram describes the target system. The serial risk CLI and Python reference run locally. The loopback Go API submits durable simulation jobs to PostgreSQL, and a separate worker runs the native engine.
 
 ```mermaid
 flowchart TD
@@ -60,13 +60,14 @@ make demo-risk
 
 Bootstrap prepares the Python environment and fetches the PostgreSQL image.
 Subsequent checks use local tools and a cached image. The demo starts a temporary
-loopback API and runs the migration against a disposable PostgreSQL database.
+loopback API and worker, migrates a disposable PostgreSQL database, and retrieves a completed simulation.
 No market-data keys or model downloads are needed. See [verification status](docs/progress.md)
 for the checks exercised on the current machine. `make demo-risk` writes a synthetic
 risk report to `build/risk-report.json` and needs neither a running database nor a model.
 
 ## Documentation
 
+- [Durable job API and runtime](docs/job-runtime.md)
 - [Simulation benchmarks](docs/benchmarks.md)
 - [Risk model, contract and native dependencies](docs/financial-models.md)
 - [Architecture and local setup](docs/architecture.md)

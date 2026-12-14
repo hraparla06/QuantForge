@@ -11,6 +11,7 @@ if [[ ${QF_NATIVE_DB:-0} != 1 ]]; then
     trap 'status=$?; if [[ ${container_started:-0} == 1 ]]; then docker rm -fv "$project" >/dev/null || status=1; fi; "${compose[@]}" down --volumes >/dev/null || status=1; rmdir "$temp"; exit "$status"' EXIT
     "${compose[@]}" run --detach --no-deps --pull never --name "$project" db >/dev/null
     container_started=1
+    export QF_PSQL_CONTAINER="$project"
     psql_cmd=(docker exec -i "$project" sh -c 'PGPASSWORD=$POSTGRES_PASSWORD PGCONNECT_TIMEOUT=3 PGOPTIONS="-c statement_timeout=5000" exec psql -X -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" "$@"' sh)
 else
     # The caller supplies a disposable, empty local database using standard PG variables.
@@ -67,3 +68,17 @@ then
 fi
 [[ $(sql -c 'SELECT version FROM quantforge.schema_migrations ORDER BY version') == 1 ]]
 echo 'PostgreSQL migration, reapplication and rollback passed.'
+
+for run in 1 2; do
+    sql < database/migrations/0002_jobs.sql
+    [[ $(sql -c 'SELECT string_agg(version::text,chr(44) ORDER BY version) FROM quantforge.schema_migrations') == 1,2 ]]
+done
+
+root="$PWD"
+(
+    cd backend
+    QF_TEST_POSTGRES=1 GOTOOLCHAIN=local GOCACHE="$root/build/go-cache" go test ./internal/scheduler -run '^TestPostgresQueue$' -count=1
+)
+if [[ ${1:-} == --demo ]]; then
+    bash scripts/demo-job.sh
+fi

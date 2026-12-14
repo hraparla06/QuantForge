@@ -24,7 +24,7 @@ else()
     message(STATUS "QuantForge covariance: scalar fallback (Eigen3 unavailable)")
 endif()
 
-add_executable(quantforge-engine src/main.cpp src/risk_cli.cpp)
+add_executable(quantforge-engine src/main.cpp src/risk_cli.cpp src/simulation_cli.cpp)
 target_link_libraries(quantforge-engine PRIVATE quantforge-risk simdjson::simdjson)
 set_target_properties(quantforge-engine PROPERTIES CXX_EXTENSIONS OFF)
 
@@ -35,6 +35,8 @@ target_include_directories(quantforge-simulation PUBLIC include PRIVATE src/rand
 target_link_libraries(quantforge-simulation PRIVATE Threads::Threads)
 target_compile_features(quantforge-simulation PUBLIC cxx_std_20)
 set_target_properties(quantforge-simulation PROPERTIES CXX_EXTENSIONS OFF)
+
+target_link_libraries(quantforge-engine PRIVATE quantforge-simulation)
 
 add_executable(quantforge-simulation-benchmark benchmarks/simulation_benchmark.cpp)
 target_link_libraries(quantforge-simulation-benchmark PRIVATE quantforge-simulation)

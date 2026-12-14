@@ -52,6 +52,7 @@ var (
 )
 
 type Job struct {
+	Scope      string `json:"-"`
 	ID         string `json:"id"`
 	RunID      string `json:"run_id"`
 	Status     string `json:"status"`
