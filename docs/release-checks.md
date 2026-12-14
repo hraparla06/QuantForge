@@ -31,8 +31,11 @@ the [disposable database instructions](architecture.md#native-postgresql).
 | Outbox event is delivered again | Duplicate and stale delivery cannot create another inbox entry | PostgreSQL market-data integration |
 | Migration transaction fails | Partial writes roll back | PostgreSQL smoke harness |
 
-The worker unit test simulates a stale attempt. A process kill while a real
-lease is held, a database outage, and disk exhaustion need separate fault runs.
+Run `make test-recovery` to kill a worker after a fixture engine signals that
+the lease was claimed. A replacement worker must wait for PostgreSQL lease
+expiry, reclaim the same job, and publish a verified report on attempt two.
+The fixture exits after a bounded sleep even when its parent exits abruptly.
+Database outages and disk exhaustion need separate fault runs.
 The HTTP smoke also leaves browser rendering and live Ollama inference to
 separate checks. See [benchmark methods and results](benchmarks.md) for
 numerical scaling, RSS, and fixture measurements.

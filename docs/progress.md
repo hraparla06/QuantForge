@@ -193,3 +193,11 @@ testing remains pending.
 - `make test-integration` could not reach the Docker socket from the sandbox.
   Browser rendering was confirmed by the user on the Mac. Fresh PostgreSQL,
   live Ollama, and process-level fault runs are still open.
+
+### Worker crash drill
+
+The Mac integration run passed, and the dashboard and release-check commits
+were pushed through `b9be3ff`. Added a worker crash drill that uses a real
+worker and disposable PostgreSQL. `make check` passed and the recovery target
+built the engine, API, and worker. The sandbox denied access to the Docker
+socket before the new crash drill could run.
