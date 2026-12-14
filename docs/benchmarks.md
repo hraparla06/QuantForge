@@ -120,3 +120,21 @@ nearest-rank p50/p95 for acceptance and observed completion. Completion
 includes queue and worker time, artifact verification, and polling delay.
 The API is polled every 50 ms after each unfinished response. The worker's
 idle polling interval is 500 ms. The fixture measures a serial local workflow.
+
+### Mac baseline
+
+Thirty serial jobs completed on Apple M4, macOS arm64, using Docker Compose
+PostgreSQL, the scalar covariance build, 500 ms worker idle polling, and
+50 ms result polling.
+
+| Measurement | p50 | p95 |
+| --- | ---: | ---: |
+| Submission accepted | 53.683 ms | 67.050 ms |
+| Completion observed | 851.766 ms | 966.509 ms |
+
+The [raw samples](benchmarks/job-latency-m4.json) were collected before the
+worker interval was recorded in the JSON. To compare with a shorter
+interval, run the default benchmark and a separate
+`make benchmark-jobs QF_WORKER_IDLE_POLL=100ms` trial. Each run writes to
+the same output path. Save each successful report before starting another
+trial. Shorter intervals trade reduced idle wait for more database queries.
