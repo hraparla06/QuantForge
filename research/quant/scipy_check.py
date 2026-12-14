@@ -33,7 +33,7 @@ def check(request):
     eq = LinearConstraint(np.r_[np.ones(n), np.zeros(n)], 1, 1)
     groups, group_low, group_high = [], [], []
     for sector, (lo, hi) in request.get("sector_bounds", {}).items():
-        groups.append(np.r_[[value == sector for value in request["sectors"]], np.zeros(n)])
+        groups.append(np.r_[[value == sector for value in request.get("sectors", ["all"] * n)], np.zeros(n)])
         group_low.append(lo)
         group_high.append(hi)
     eye = np.eye(n)

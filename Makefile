@@ -99,3 +99,16 @@ scenario:
 demo-scenario: engine scenario
 	build/quantforge-scenario demo testdata/scenario/issuer.xml testdata/scenario/baseline.json > build/scenario-receipt.json
 	@echo "Scenario receipt written to build/scenario-receipt.json"
+
+.PHONY: demo-quant benchmark-quant
+demo-quant: engine
+	PYTHONPATH=research .venv/bin/python -m quant.tool allocate testdata/quant/allocation.json > build/allocation-report.json
+	PYTHONPATH=research .venv/bin/python -m quant.tool dcf testdata/quant/dcf.json > build/dcf-report.json
+	build/engine/quantforge-engine option testdata/quant/option.json > build/option-report.json
+	@echo "Quant reports written to build/"
+
+benchmark-quant:
+	cmake -S engine -B build/benchmark -DCMAKE_BUILD_TYPE=Release $(CMAKE_ARGS)
+	cmake --build build/benchmark --target quantforge-engine
+	PYTHONPATH=research .venv/bin/python -m quant.benchmark build/benchmark/quantforge-engine > build/advanced-quant-benchmark.json
+	@echo "Quant benchmark written to build/advanced-quant-benchmark.json"

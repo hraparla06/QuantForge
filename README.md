@@ -67,6 +67,7 @@ risk report to `build/risk-report.json` and needs neither a running database nor
 
 ## Documentation
 
+- [Portfolio optimization, DCF, and option pricing](docs/advanced-quant.md)
 - [Evidence-linked risk scenarios and watchlist](docs/scenarios.md)
 - [Local evidence research and thesis revisions](docs/research.md)
 - [Historical replay and backtesting](docs/backtesting.md)

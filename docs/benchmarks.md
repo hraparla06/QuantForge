@@ -59,3 +59,30 @@ Raw results are written to `build/simulation-benchmark.json`. Override
 `--assets`, `--paths`, `--steps`, `--workers` and `--repeats` through
 `BENCHMARK_ARGS`. For the large smoke run, use
 `build/benchmark/quantforge-simulation-benchmark 50 100000 252 4 rolling`.
+
+
+## Advanced quant fixture measurements
+
+Five runs on the Apple M4. The native option executable used Apple Clang 15
+Release settings. Python allocation and DCF used the standard-library
+implementation in the local virtual environment.
+
+| Fixture | Median elapsed |
+| --- | ---: |
+| Four-asset allocation with sector limits | 8.66 ms |
+| Five-year DCF and 3 × 3 grid | 0.013 ms |
+| Native option, all methods including subprocess launch | 18.01 ms |
+
+For the same call and 100,000 payoff evaluations per Monte Carlo mode, the
+Black–Scholes reference was 10.45058 and the 1,024-step tree returned 10.44863.
+
+| Estimator | Price | Estimated standard error | Approximate 95% interval |
+| --- | ---: | ---: | --- |
+| Plain | 10.38207 | 0.04619 | [10.29153, 10.47260] |
+| Antithetic | 10.39805 | 0.03272 | [10.33392, 10.46218] |
+| Control variate | 10.41986 | 0.01892 | [10.38278, 10.45693] |
+
+The same-seed results describe a single synthetic contract. The control budget
+includes 12,500 pilot payoffs. Independent SciPy SLSQP solutions differed from
+the local optimizer by less than 1.2e-14 in objective across the four- and
+eight-asset cases. These are fixture measurements rather than service targets.

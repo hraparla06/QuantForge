@@ -31,6 +31,7 @@ def covariance_matrix(values, n):
             matrix[i][j] = matrix[j][i] = (matrix[i][j] + matrix[j][i]) / 2
 
     residual = [row.copy() for row in matrix]
+    factors = []
     for _ in range(n):
         pivot = max(range(n), key=lambda i: residual[i][i])
         diagonal = residual[pivot][pivot]
@@ -38,13 +39,20 @@ def covariance_matrix(values, n):
             break
         root = math.sqrt(diagonal)
         col = [row[pivot] / root for row in residual]
+        factors.append(col)
         for i in range(n):
             for j in range(i + 1):
                 value = 0 if pivot in (i, j) else residual[i][j] - col[i] * col[j]
                 residual[i][j] = residual[j][i] = value
     if max(abs(value) for row in residual for value in row) > tolerance:
         raise ValueError("covariance is materially indefinite")
-    return matrix
+    canonical = [[math.fsum(column[i] * column[j] for column in factors)
+                  for j in range(n)] for i in range(n)]
+    adjustment = max(abs(canonical[i][j]-float(values[i][j]))
+                     for i in range(n) for j in range(n))
+    if adjustment > 2*tolerance:
+        raise ValueError("covariance factor reconstruction exceeds tolerance")
+    return canonical, adjustment
 
 
 def find_multiplier(total, target, bound):
@@ -71,9 +79,9 @@ class Constraints:
             sector_min, sector_max = vector(caps.get(name, [0, 1]), 2, 0, 1)
             minimum = max(sector_min, math.fsum(lower[i] for i in indices))
             maximum = min(sector_max, math.fsum(upper[i] for i in indices))
-            if minimum > maximum:
+            if minimum > maximum + 1e-14:
                 raise ValueError("infeasible sector bounds")
-            self.groups.append((indices, minimum, maximum))
+            self.groups.append((indices, minimum, max(minimum, maximum)))
         if math.fsum(group[1] for group in self.groups) > 1 + 1e-14 or math.fsum(
                 group[2] for group in self.groups) < 1 - 1e-14:
             raise ValueError("infeasible simplex, asset or sector bounds")
@@ -131,7 +139,7 @@ def optimize(request):
         raise ValueError("expected 1–64 assets")
     n = len(returns)
     returns = vector(returns, n, -10, 10)
-    matrix = covariance_matrix(request["covariance"], n)
+    matrix, covariance_adjustment = covariance_matrix(request["covariance"], n)
     current = vector(request["current"], n, 0, 1)
     if abs(math.fsum(current) - 1) > TOLERANCE:
         raise ValueError("current weights must sum to one")
@@ -146,7 +154,9 @@ def optimize(request):
     constraints = Constraints(lower, upper, sectors, request.get("sector_bounds", {}))
     aversion = number(request["risk_aversion"], 0, 10000)
     cost = number(request["turnover_cost"], 0, 10)
-    step = 1 / max(1, aversion * max(math.fsum(map(abs, row)) for row in matrix))
+    free = [i for i in range(n) if lower[i] < upper[i]]
+    curvature = max((math.fsum(abs(matrix[i][j]) for j in free) for i in free), default=0)
+    step = 1 / max(1e-6, aversion * curvature, 1 if curvature == 0 or aversion == 0 else 0)
 
     def dot(a, b):
         return math.fsum(x * y for x, y in zip(a, b))
@@ -175,5 +185,6 @@ def optimize(request):
         raise ValueError("solver produced infeasible weights")
     return {"version": 1, "algorithm": "sector-proximal-gradient-v1",
             "iterations": iteration, "stationarity_residual": residual,
+            "covariance_max_adjustment": covariance_adjustment,
             "optimal": describe(weights), "equal_weight": describe([1 / n] * n),
             "current": describe(current)}

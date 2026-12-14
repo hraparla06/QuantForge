@@ -1,0 +1,1 @@
+{"version":1,"kind":"call","spot":100,"strike":100,"expiry_years":1,"rate":0.05,"volatility":0.2,"dividend_yield":0,"tree_steps":1024,"paths":100000,"seed":42}

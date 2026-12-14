@@ -157,3 +157,19 @@ the signed drift assumption. No report or model output automatically schedules i
   must match the derived input byte-for-byte, and durable jobs pin the same
   engine executable digest. The PostgreSQL end-to-end test exists but did not
   run because Docker socket access was denied.
+
+## Stage 9
+
+Implemented long-only mean-variance allocation with disjoint sector limits and
+turnover, a DCF sensitivity grid, and native European option pricing using
+Black–Scholes, CRR and three Monte Carlo estimators.
+
+- `make check`, `make test`, `make demo-quant` and `make benchmark-quant` passed.
+  The native option test also passed under UBSan.
+- SciPy SLSQP independently agreed with the four- and eight-asset fixture
+  optimizer objectives within 1.2e-14. Review regression tests cover fixed
+  coordinates, decimal sector boundaries, and unavailable intervals for
+  stochastic zero-variance samples.
+- [Fixture benchmarks](benchmarks.md#advanced-quant-fixture-measurements)
+  record measured timings and equal-budget pricing uncertainty.
+  Checkpoint/resume, accelerators and live feeds remain deferred.
