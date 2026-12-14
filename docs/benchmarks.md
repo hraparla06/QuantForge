@@ -160,3 +160,9 @@ startup, SQL, result decoding, and cutoff assertions. Fixture construction
 and manifest setup are outside the timed sections. These measurements cover
 the application storage path. Provider fetching and market feed parsing are
 outside the workload.
+
+The first Mac run completed the 100-row cases at 1,410 imported rows per
+second and 60.1 ms per as-of read. The 1,000-row import hit the client
+deadline during both the import case and as-of setup. The Docker adapter
+now stages SQL larger than 128 KiB in a temporary file before running psql.
+The 1,000-row cases need a rerun to verify the change against Docker.
