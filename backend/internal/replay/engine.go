@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"math"
 	"math/big"
 	"slices"
 	"strings"
@@ -35,6 +36,7 @@ type recordedFact struct {
 }
 
 type engine struct {
+	splits  map[string][]Action
 	config  Config
 	state   ledger.State
 	result  Result
@@ -47,13 +49,13 @@ type engine struct {
 }
 
 func Run(dataset Dataset, config Config, strategy Strategy) (Result, error) {
-	if err := validate(dataset, config); err != nil {
+	if err := Validate(dataset, config); err != nil {
 		return Result{}, err
 	}
 	if strategy == nil {
 		return Result{}, errors.New("missing replay strategy")
 	}
-	e := engine{config: config, assets: slices.Clone(dataset.Assets),
+	e := engine{config: config, splits: make(map[string][]Action), assets: slices.Clone(dataset.Assets),
 		history: make(map[string]map[string]ClosePoint), facts: make(map[string]map[string]recordedFact),
 		marks: make(map[string]ClosePoint), opening: make(map[string]map[string]int64)}
 	slices.Sort(e.assets)
@@ -90,7 +92,7 @@ func Run(dataset Dataset, config Config, strategy Strategy) (Result, error) {
 		var err error
 		switch tick.priority {
 		case inputEvent:
-			e.receive(tick.observation)
+			err = e.receive(tick.observation)
 		case splitEvent, dividendEvent:
 			err = e.action(tick.action)
 		case openEvent:
@@ -121,7 +123,7 @@ func (e *engine) post(input ledger.Event) error {
 	return nil
 }
 
-func (e *engine) receive(obs Observation) {
+func (e *engine) receive(obs Observation) error {
 	switch obs.Kind {
 	case "open":
 		if e.opening[obs.Session] == nil {
@@ -133,6 +135,15 @@ func (e *engine) receive(obs Observation) {
 			e.history[obs.Asset] = make(map[string]ClosePoint)
 		}
 		point := ClosePoint{obs.Session, obs.Price, obs.Volume}
+		for _, split := range e.splits[obs.Asset] {
+			if point.Session < split.Session {
+				var err error
+				point, err = adjust(point, split)
+				if err != nil {
+					return err
+				}
+			}
+		}
 		e.history[obs.Asset][obs.Session] = point
 		if obs.Session >= e.marks[obs.Asset].Session {
 			e.marks[obs.Asset] = point
@@ -145,31 +156,37 @@ func (e *engine) receive(obs Observation) {
 			e.facts[obs.Asset][obs.Field] = recordedFact{obs.Session, obs.Value}
 		}
 	}
+	return nil
+}
+
+func adjust(point ClosePoint, split Action) (ClosePoint, error) {
+	var err error
+	point.Price, err = ratio(point.Price, split.Denominator, split.Numerator, true)
+	if err != nil || point.Price == 0 {
+		return ClosePoint{}, errors.New("split-adjusted price outside cent range")
+	}
+	point.Volume, err = ratio(point.Volume, split.Numerator, split.Denominator, false)
+	return point, err
 }
 
 func (e *engine) action(action Action) error {
 	if action.Kind == "split" {
-		// Pre-split raw prices are expressed in pre-split units. Adjust the
-		// already observed price history in the view, never a future quote.
+		e.splits[action.Asset] = append(e.splits[action.Asset], action)
+		// Adjust only data already observable. Delayed pre-split revisions are
+		// adjusted on receipt using the same effective split history.
 		for day, point := range e.history[action.Asset] {
-			price, err := ratio(point.Price, action.Denominator, action.Numerator, true)
-			if err != nil || price == 0 {
-				return errors.New("split-adjusted price outside cent range")
-			}
-			volume, err := ratio(point.Volume, action.Numerator, action.Denominator, false)
+			adjusted, err := adjust(point, action)
 			if err != nil {
 				return err
 			}
-			point.Price, point.Volume = price, volume
-			e.history[action.Asset][day] = point
+			e.history[action.Asset][day] = adjusted
 		}
-		if point := e.marks[action.Asset]; point.Price > 0 {
-			price, err := ratio(point.Price, action.Denominator, action.Numerator, true)
-			if err != nil || price == 0 {
-				return errors.New("split-adjusted mark outside cent range")
+		if mark := e.marks[action.Asset]; mark.Price > 0 {
+			adjusted, err := adjust(mark, action)
+			if err != nil {
+				return err
 			}
-			point.Price = price
-			e.marks[action.Asset] = point
+			e.marks[action.Asset] = adjusted
 		}
 	}
 	position := e.state.Positions[action.Asset]
@@ -239,7 +256,7 @@ func (e *engine) decide(tick event, strategy Strategy) error {
 		return nil
 	}
 	view := View{At: tick.at, Session: tick.session, Assets: slices.Clone(e.assets),
-		History: make(map[string][]ClosePoint), Facts: make(map[string]map[string]float64)}
+		History: make(map[string][]ClosePoint), Facts: make(map[string]map[string]float64), FactPeriods: make(map[string]map[string]string)}
 	for asset, history := range e.history {
 		view.History[asset] = make([]ClosePoint, 0, len(history))
 		for _, point := range history {
@@ -249,8 +266,21 @@ func (e *engine) decide(tick event, strategy Strategy) error {
 	}
 	for asset, fields := range e.facts {
 		view.Facts[asset] = make(map[string]float64)
+		view.FactPeriods[asset] = make(map[string]string)
 		for field, fact := range fields {
-			view.Facts[asset][field] = fact.value
+			value := fact.value
+			if field == "book_value_per_share_cents" {
+				for _, split := range e.splits[asset] {
+					if fact.effective < split.Session {
+						value *= float64(split.Denominator) / float64(split.Numerator)
+					}
+				}
+				if math.IsInf(value, 0) || math.IsNaN(value) {
+					return errors.New("split-adjusted factor outside numerical range")
+				}
+			}
+			view.Facts[asset][field] = value
+			view.FactPeriods[asset][field] = fact.effective
 		}
 	}
 	targets, err := strategy(view)
@@ -289,8 +319,8 @@ func (e *engine) execute(day string) error {
 		return err
 	}
 	type order struct {
-		asset  string
-		shares int64
+		asset    string
+		quantity int64
 	}
 	var orders []order
 	for _, asset := range e.assets {
@@ -303,7 +333,12 @@ func (e *engine) execute(day string) error {
 		if err != nil {
 			return err
 		}
-		shares := value/price - e.state.Positions[asset].Quantity/ledger.ShareScale
+		holding := e.state.Positions[asset].Quantity
+		targetShares := min(value/price, ledger.Limit/ledger.ShareScale)
+		quantity := (targetShares - holding/ledger.ShareScale) * ledger.ShareScale
+		if weight == 0 {
+			quantity = -holding
+		}
 		if e.config.ParticipationBPS > 0 {
 			var latest ClosePoint
 			for dayOf, point := range e.history[asset] {
@@ -318,19 +353,20 @@ func (e *engine) execute(day string) error {
 			if err != nil {
 				return err
 			}
-			shares = max(-limit, min(limit, shares))
+			cap := min(limit, ledger.Limit/ledger.ShareScale) * ledger.ShareScale
+			quantity = max(-cap, min(cap, quantity))
 		}
 		delete(e.pending, asset)
-		if shares != 0 {
-			orders = append(orders, order{asset, shares})
+		if quantity != 0 {
+			orders = append(orders, order{asset, quantity})
 		}
 	}
 	for _, buy := range []bool{false, true} {
 		for _, order := range orders {
-			if (order.shares > 0) != buy {
+			if (order.quantity > 0) != buy {
 				continue
 			}
-			if err := e.fill(day, order.asset, order.shares, quotes[order.asset]); err != nil {
+			if err := e.fill(day, order.asset, order.quantity, quotes[order.asset]); err != nil {
 				return err
 			}
 		}
@@ -338,14 +374,14 @@ func (e *engine) execute(day string) error {
 	return nil
 }
 
-func (e *engine) fill(day, asset string, signedShares, quote int64) error {
+func (e *engine) fill(day, asset string, signedQuantity, quote int64) error {
 	side := ledger.Sell
 	bps := 10000 - e.config.SlippageBPS
-	shares := -signedShares
-	if signedShares > 0 {
+	quantity := -signedQuantity
+	if signedQuantity > 0 {
 		side = ledger.Buy
 		bps = 10000 + e.config.SlippageBPS
-		shares = signedShares
+		quantity = signedQuantity
 	}
 	price, err := ratio(quote, bps, 10000, true)
 	if err != nil {
@@ -356,13 +392,12 @@ func (e *engine) fill(day, asset string, signedShares, quote int64) error {
 	}
 	cash := e.state.Accounts[ledger.Cash]
 	if side == ledger.Buy {
-		shares = min(shares, max(0, cash-e.config.FeeCents)/price)
+		quantity = min(quantity/ledger.ShareScale, max(0, cash-e.config.FeeCents)/price) * ledger.ShareScale
 	}
-	shares = min(shares, ledger.Limit/ledger.ShareScale)
-	if shares == 0 {
+	if quantity == 0 {
 		return nil
 	}
-	gross, err := ratio(shares, price, 1, false)
+	gross, err := ratio(quantity, price, ledger.ShareScale, true)
 	if err != nil {
 		return err
 	}
@@ -372,10 +407,10 @@ func (e *engine) fill(day, asset string, signedShares, quote int64) error {
 	if e.result.TurnoverCents > ledger.Limit-gross || e.result.TotalFees > ledger.Limit-e.config.FeeCents {
 		return ledger.ErrLimit
 	}
-	if err = e.post(ledger.Event{Kind: side, Instrument: asset, Quantity: shares * ledger.ShareScale, Price: price, Fee: e.config.FeeCents}); err != nil {
+	if err = e.post(ledger.Event{Kind: side, Instrument: asset, Quantity: quantity, Price: price, Fee: e.config.FeeCents}); err != nil {
 		return err
 	}
-	e.result.Fills = append(e.result.Fills, Fill{day, asset, side, shares, price, e.config.FeeCents})
+	e.result.Fills = append(e.result.Fills, Fill{Session: day, Asset: asset, Side: side, Shares: quantity / ledger.ShareScale, QuantityMicros: quantity, Price: price, Fee: e.config.FeeCents})
 	e.result.TurnoverCents += gross
 	e.result.TotalFees += e.config.FeeCents
 	return nil

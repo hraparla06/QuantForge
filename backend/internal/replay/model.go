@@ -62,11 +62,12 @@ type ClosePoint struct {
 }
 
 type View struct {
-	At      time.Time
-	Session string
-	Assets  []string
-	History map[string][]ClosePoint
-	Facts   map[string]map[string]float64
+	At          time.Time
+	Session     string
+	Assets      []string
+	History     map[string][]ClosePoint
+	Facts       map[string]map[string]float64
+	FactPeriods map[string]map[string]string
 }
 
 type Targets map[string]int64
@@ -79,12 +80,13 @@ type Decision struct {
 }
 
 type Fill struct {
-	Session string      `json:"session"`
-	Asset   string      `json:"asset"`
-	Side    ledger.Kind `json:"side"`
-	Shares  int64       `json:"shares"`
-	Price   int64       `json:"price_cents"`
-	Fee     int64       `json:"fee_cents"`
+	QuantityMicros int64       `json:"quantity_micros"`
+	Session        string      `json:"session"`
+	Asset          string      `json:"asset"`
+	Side           ledger.Kind `json:"side"`
+	Shares         int64       `json:"shares"`
+	Price          int64       `json:"price_cents"`
+	Fee            int64       `json:"fee_cents"`
 }
 
 type Mark struct {
@@ -110,7 +112,8 @@ func validDate(value string) bool {
 	return err == nil && date.Year() > 0
 }
 
-func validate(dataset Dataset, config Config) error {
+// Validate checks input bounds and timeline consistency without running a strategy.
+func Validate(dataset Dataset, config Config) error {
 	if len(dataset.Sessions) == 0 || len(dataset.Sessions) > 1500 || len(dataset.Assets) == 0 ||
 		len(dataset.Assets) > 64 || len(dataset.Observations) > 100000 || len(dataset.Actions) > 10000 ||
 		config.InitialCash <= 0 || config.InitialCash > ledger.Limit || config.FeeCents < 0 ||
@@ -162,7 +165,7 @@ func validate(dataset Dataset, config Config) error {
 				return errors.New("close published before session close")
 			}
 		case "fact":
-			if !ledger.ValidID(obs.Field) || math.IsInf(obs.Value, 0) || math.IsNaN(obs.Value) {
+			if obs.Session > obs.At.UTC().Format(time.DateOnly) || !ledger.ValidID(obs.Field) || math.IsInf(obs.Value, 0) || math.IsNaN(obs.Value) {
 				return errors.New("invalid factor publication")
 			}
 		default:

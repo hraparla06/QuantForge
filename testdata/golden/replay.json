@@ -1,0 +1,753 @@
+{
+  "assets": [
+    "synthetic:alpha",
+    "synthetic:beta"
+  ],
+  "sessions": [
+    {
+      "date": "2024-01-02",
+      "open": "2024-01-02T14:30:00Z",
+      "close": "2024-01-02T21:00:00Z"
+    },
+    {
+      "date": "2024-01-03",
+      "open": "2024-01-03T14:30:00Z",
+      "close": "2024-01-03T21:00:00Z"
+    },
+    {
+      "date": "2024-01-04",
+      "open": "2024-01-04T14:30:00Z",
+      "close": "2024-01-04T21:00:00Z"
+    },
+    {
+      "date": "2024-01-05",
+      "open": "2024-01-05T14:30:00Z",
+      "close": "2024-01-05T21:00:00Z"
+    },
+    {
+      "date": "2024-01-08",
+      "open": "2024-01-08T14:30:00Z",
+      "close": "2024-01-08T21:00:00Z"
+    },
+    {
+      "date": "2024-01-09",
+      "open": "2024-01-09T14:30:00Z",
+      "close": "2024-01-09T21:00:00Z"
+    },
+    {
+      "date": "2024-01-10",
+      "open": "2024-01-10T14:30:00Z",
+      "close": "2024-01-10T21:00:00Z"
+    },
+    {
+      "date": "2024-01-11",
+      "open": "2024-01-11T14:30:00Z",
+      "close": "2024-01-11T21:00:00Z"
+    },
+    {
+      "date": "2024-01-12",
+      "open": "2024-01-12T14:30:00Z",
+      "close": "2024-01-12T21:00:00Z"
+    },
+    {
+      "date": "2024-01-15",
+      "open": "2024-01-15T14:30:00Z",
+      "close": "2024-01-15T21:00:00Z"
+    },
+    {
+      "date": "2024-01-16",
+      "open": "2024-01-16T14:30:00Z",
+      "close": "2024-01-16T21:00:00Z"
+    },
+    {
+      "date": "2024-01-17",
+      "open": "2024-01-17T14:30:00Z",
+      "close": "2024-01-17T21:00:00Z"
+    },
+    {
+      "date": "2024-01-18",
+      "open": "2024-01-18T14:30:00Z",
+      "close": "2024-01-18T21:00:00Z"
+    },
+    {
+      "date": "2024-01-19",
+      "open": "2024-01-19T14:30:00Z",
+      "close": "2024-01-19T21:00:00Z"
+    },
+    {
+      "date": "2024-01-22",
+      "open": "2024-01-22T14:30:00Z",
+      "close": "2024-01-22T21:00:00Z"
+    },
+    {
+      "date": "2024-01-23",
+      "open": "2024-01-23T14:30:00Z",
+      "close": "2024-01-23T21:00:00Z"
+    }
+  ],
+  "observations": [
+    {
+      "id": "open-00-0",
+      "asset": "synthetic:alpha",
+      "session": "2024-01-02",
+      "kind": "open",
+      "available_at": "2024-01-02T14:30:00Z",
+      "price_cents": 1100
+    },
+    {
+      "id": "close-00-0",
+      "asset": "synthetic:alpha",
+      "session": "2024-01-02",
+      "kind": "close",
+      "available_at": "2024-01-02T21:00:00Z",
+      "price_cents": 1111,
+      "volume_shares": 10000
+    },
+    {
+      "id": "fact-00-0-book_value_per_share_cents",
+      "asset": "synthetic:alpha",
+      "session": "2023-12-31",
+      "kind": "fact",
+      "available_at": "2024-01-02T20:00:00Z",
+      "field": "book_value_per_share_cents",
+      "value": 1200
+    },
+    {
+      "id": "fact-00-0-net_income",
+      "asset": "synthetic:alpha",
+      "session": "2023-12-31",
+      "kind": "fact",
+      "available_at": "2024-01-02T20:00:00Z",
+      "field": "net_income",
+      "value": 100
+    },
+    {
+      "id": "fact-00-0-assets",
+      "asset": "synthetic:alpha",
+      "session": "2023-12-31",
+      "kind": "fact",
+      "available_at": "2024-01-02T20:00:00Z",
+      "field": "assets",
+      "value": 1000
+    },
+    {
+      "id": "open-00-1",
+      "asset": "synthetic:beta",
+      "session": "2024-01-02",
+      "kind": "open",
+      "available_at": "2024-01-02T14:30:00Z",
+      "price_cents": 1300
+    },
+    {
+      "id": "close-00-1",
+      "asset": "synthetic:beta",
+      "session": "2024-01-02",
+      "kind": "close",
+      "available_at": "2024-01-02T21:00:00Z",
+      "price_cents": 1311,
+      "volume_shares": 10000
+    },
+    {
+      "id": "fact-00-1-book_value_per_share_cents",
+      "asset": "synthetic:beta",
+      "session": "2023-12-31",
+      "kind": "fact",
+      "available_at": "2024-01-02T20:00:00Z",
+      "field": "book_value_per_share_cents",
+      "value": 1700
+    },
+    {
+      "id": "fact-00-1-net_income",
+      "asset": "synthetic:beta",
+      "session": "2023-12-31",
+      "kind": "fact",
+      "available_at": "2024-01-02T20:00:00Z",
+      "field": "net_income",
+      "value": 130
+    },
+    {
+      "id": "fact-00-1-assets",
+      "asset": "synthetic:beta",
+      "session": "2023-12-31",
+      "kind": "fact",
+      "available_at": "2024-01-02T20:00:00Z",
+      "field": "assets",
+      "value": 1100
+    },
+    {
+      "id": "open-01-0",
+      "asset": "synthetic:alpha",
+      "session": "2024-01-03",
+      "kind": "open",
+      "available_at": "2024-01-03T14:30:00Z",
+      "price_cents": 1125
+    },
+    {
+      "id": "close-01-0",
+      "asset": "synthetic:alpha",
+      "session": "2024-01-03",
+      "kind": "close",
+      "available_at": "2024-01-03T21:00:00Z",
+      "price_cents": 1136,
+      "volume_shares": 10000
+    },
+    {
+      "id": "open-01-1",
+      "asset": "synthetic:beta",
+      "session": "2024-01-03",
+      "kind": "open",
+      "available_at": "2024-01-03T14:30:00Z",
+      "price_cents": 1330
+    },
+    {
+      "id": "close-01-1",
+      "asset": "synthetic:beta",
+      "session": "2024-01-03",
+      "kind": "close",
+      "available_at": "2024-01-03T21:00:00Z",
+      "price_cents": 1341,
+      "volume_shares": 10000
+    },
+    {
+      "id": "open-02-0",
+      "asset": "synthetic:alpha",
+      "session": "2024-01-04",
+      "kind": "open",
+      "available_at": "2024-01-04T14:30:00Z",
+      "price_cents": 1150
+    },
+    {
+      "id": "close-02-0",
+      "asset": "synthetic:alpha",
+      "session": "2024-01-04",
+      "kind": "close",
+      "available_at": "2024-01-04T21:00:00Z",
+      "price_cents": 1161,
+      "volume_shares": 10000
+    },
+    {
+      "id": "open-02-1",
+      "asset": "synthetic:beta",
+      "session": "2024-01-04",
+      "kind": "open",
+      "available_at": "2024-01-04T14:30:00Z",
+      "price_cents": 1360
+    },
+    {
+      "id": "close-02-1",
+      "asset": "synthetic:beta",
+      "session": "2024-01-04",
+      "kind": "close",
+      "available_at": "2024-01-04T21:00:00Z",
+      "price_cents": 1371,
+      "volume_shares": 10000
+    },
+    {
+      "id": "open-03-0",
+      "asset": "synthetic:alpha",
+      "session": "2024-01-05",
+      "kind": "open",
+      "available_at": "2024-01-05T14:30:00Z",
+      "price_cents": 1175
+    },
+    {
+      "id": "close-03-0",
+      "asset": "synthetic:alpha",
+      "session": "2024-01-05",
+      "kind": "close",
+      "available_at": "2024-01-05T21:00:00Z",
+      "price_cents": 1186,
+      "volume_shares": 10000
+    },
+    {
+      "id": "open-03-1",
+      "asset": "synthetic:beta",
+      "session": "2024-01-05",
+      "kind": "open",
+      "available_at": "2024-01-05T14:30:00Z",
+      "price_cents": 1390
+    },
+    {
+      "id": "close-03-1",
+      "asset": "synthetic:beta",
+      "session": "2024-01-05",
+      "kind": "close",
+      "available_at": "2024-01-05T21:00:00Z",
+      "price_cents": 1401,
+      "volume_shares": 10000
+    },
+    {
+      "id": "open-04-0",
+      "asset": "synthetic:alpha",
+      "session": "2024-01-08",
+      "kind": "open",
+      "available_at": "2024-01-08T14:30:00Z",
+      "price_cents": 1200
+    },
+    {
+      "id": "close-04-0",
+      "asset": "synthetic:alpha",
+      "session": "2024-01-08",
+      "kind": "close",
+      "available_at": "2024-01-08T21:00:00Z",
+      "price_cents": 1211,
+      "volume_shares": 10000
+    },
+    {
+      "id": "open-04-1",
+      "asset": "synthetic:beta",
+      "session": "2024-01-08",
+      "kind": "open",
+      "available_at": "2024-01-08T14:30:00Z",
+      "price_cents": 1420
+    },
+    {
+      "id": "close-04-1",
+      "asset": "synthetic:beta",
+      "session": "2024-01-08",
+      "kind": "close",
+      "available_at": "2024-01-08T21:00:00Z",
+      "price_cents": 1431,
+      "volume_shares": 10000
+    },
+    {
+      "id": "open-05-0",
+      "asset": "synthetic:alpha",
+      "session": "2024-01-09",
+      "kind": "open",
+      "available_at": "2024-01-09T14:30:00Z",
+      "price_cents": 1225
+    },
+    {
+      "id": "close-05-0",
+      "asset": "synthetic:alpha",
+      "session": "2024-01-09",
+      "kind": "close",
+      "available_at": "2024-01-09T21:00:00Z",
+      "price_cents": 1236,
+      "volume_shares": 10000
+    },
+    {
+      "id": "close-05-1",
+      "asset": "synthetic:beta",
+      "session": "2024-01-09",
+      "kind": "close",
+      "available_at": "2024-01-09T21:00:00Z",
+      "price_cents": 1461,
+      "volume_shares": 10000
+    },
+    {
+      "id": "open-06-0",
+      "asset": "synthetic:alpha",
+      "session": "2024-01-10",
+      "kind": "open",
+      "available_at": "2024-01-10T14:30:00Z",
+      "price_cents": 1250
+    },
+    {
+      "id": "close-06-0",
+      "asset": "synthetic:alpha",
+      "session": "2024-01-10",
+      "kind": "close",
+      "available_at": "2024-01-10T21:00:00Z",
+      "price_cents": 1261,
+      "volume_shares": 10000
+    },
+    {
+      "id": "open-06-1",
+      "asset": "synthetic:beta",
+      "session": "2024-01-10",
+      "kind": "open",
+      "available_at": "2024-01-10T14:30:00Z",
+      "price_cents": 1480
+    },
+    {
+      "id": "close-06-1",
+      "asset": "synthetic:beta",
+      "session": "2024-01-10",
+      "kind": "close",
+      "available_at": "2024-01-10T21:00:00Z",
+      "price_cents": 1491,
+      "volume_shares": 10000
+    },
+    {
+      "id": "open-07-0",
+      "asset": "synthetic:alpha",
+      "session": "2024-01-11",
+      "kind": "open",
+      "available_at": "2024-01-11T14:30:00Z",
+      "price_cents": 1275
+    },
+    {
+      "id": "close-07-0",
+      "asset": "synthetic:alpha",
+      "session": "2024-01-11",
+      "kind": "close",
+      "available_at": "2024-01-11T21:00:00Z",
+      "price_cents": 1286,
+      "volume_shares": 10000
+    },
+    {
+      "id": "fact-07-0-book_value_per_share_cents",
+      "asset": "synthetic:alpha",
+      "session": "2023-12-31",
+      "kind": "fact",
+      "available_at": "2024-01-11T20:00:00Z",
+      "field": "book_value_per_share_cents",
+      "value": 1200
+    },
+    {
+      "id": "fact-07-0-net_income",
+      "asset": "synthetic:alpha",
+      "session": "2023-12-31",
+      "kind": "fact",
+      "available_at": "2024-01-11T20:00:00Z",
+      "field": "net_income",
+      "value": 100
+    },
+    {
+      "id": "fact-07-0-assets",
+      "asset": "synthetic:alpha",
+      "session": "2023-12-31",
+      "kind": "fact",
+      "available_at": "2024-01-11T20:00:00Z",
+      "field": "assets",
+      "value": 1000
+    },
+    {
+      "id": "open-07-1",
+      "asset": "synthetic:beta",
+      "session": "2024-01-11",
+      "kind": "open",
+      "available_at": "2024-01-11T14:30:00Z",
+      "price_cents": 1510
+    },
+    {
+      "id": "close-07-1",
+      "asset": "synthetic:beta",
+      "session": "2024-01-11",
+      "kind": "close",
+      "available_at": "2024-01-11T21:00:00Z",
+      "price_cents": 1521,
+      "volume_shares": 10000
+    },
+    {
+      "id": "fact-07-1-book_value_per_share_cents",
+      "asset": "synthetic:beta",
+      "session": "2023-12-31",
+      "kind": "fact",
+      "available_at": "2024-01-11T20:00:00Z",
+      "field": "book_value_per_share_cents",
+      "value": 1700
+    },
+    {
+      "id": "fact-07-1-net_income",
+      "asset": "synthetic:beta",
+      "session": "2023-12-31",
+      "kind": "fact",
+      "available_at": "2024-01-11T20:00:00Z",
+      "field": "net_income",
+      "value": 60
+    },
+    {
+      "id": "fact-07-1-assets",
+      "asset": "synthetic:beta",
+      "session": "2023-12-31",
+      "kind": "fact",
+      "available_at": "2024-01-11T20:00:00Z",
+      "field": "assets",
+      "value": 1100
+    },
+    {
+      "id": "open-08-0",
+      "asset": "synthetic:alpha",
+      "session": "2024-01-12",
+      "kind": "open",
+      "available_at": "2024-01-12T14:30:00Z",
+      "price_cents": 1300
+    },
+    {
+      "id": "close-08-0",
+      "asset": "synthetic:alpha",
+      "session": "2024-01-12",
+      "kind": "close",
+      "available_at": "2024-01-12T21:00:00Z",
+      "price_cents": 1311,
+      "volume_shares": 10000
+    },
+    {
+      "id": "open-08-1",
+      "asset": "synthetic:beta",
+      "session": "2024-01-12",
+      "kind": "open",
+      "available_at": "2024-01-12T14:30:00Z",
+      "price_cents": 1540
+    },
+    {
+      "id": "close-08-1",
+      "asset": "synthetic:beta",
+      "session": "2024-01-12",
+      "kind": "close",
+      "available_at": "2024-01-12T21:00:00Z",
+      "price_cents": 1551,
+      "volume_shares": 10000
+    },
+    {
+      "id": "open-09-0",
+      "asset": "synthetic:alpha",
+      "session": "2024-01-15",
+      "kind": "open",
+      "available_at": "2024-01-15T14:30:00Z",
+      "price_cents": 662
+    },
+    {
+      "id": "close-09-0",
+      "asset": "synthetic:alpha",
+      "session": "2024-01-15",
+      "kind": "close",
+      "available_at": "2024-01-15T21:00:00Z",
+      "price_cents": 673,
+      "volume_shares": 10000
+    },
+    {
+      "id": "open-09-1",
+      "asset": "synthetic:beta",
+      "session": "2024-01-15",
+      "kind": "open",
+      "available_at": "2024-01-15T14:30:00Z",
+      "price_cents": 1500
+    },
+    {
+      "id": "close-09-1",
+      "asset": "synthetic:beta",
+      "session": "2024-01-15",
+      "kind": "close",
+      "available_at": "2024-01-15T21:00:00Z",
+      "price_cents": 1511,
+      "volume_shares": 10000
+    },
+    {
+      "id": "open-10-0",
+      "asset": "synthetic:alpha",
+      "session": "2024-01-16",
+      "kind": "open",
+      "available_at": "2024-01-16T14:30:00Z",
+      "price_cents": 675
+    },
+    {
+      "id": "close-10-0",
+      "asset": "synthetic:alpha",
+      "session": "2024-01-16",
+      "kind": "close",
+      "available_at": "2024-01-16T21:00:00Z",
+      "price_cents": 686,
+      "volume_shares": 10000
+    },
+    {
+      "id": "open-10-1",
+      "asset": "synthetic:beta",
+      "session": "2024-01-16",
+      "kind": "open",
+      "available_at": "2024-01-16T14:30:00Z",
+      "price_cents": 1460
+    },
+    {
+      "id": "close-10-1",
+      "asset": "synthetic:beta",
+      "session": "2024-01-16",
+      "kind": "close",
+      "available_at": "2024-01-16T21:00:00Z",
+      "price_cents": 1471,
+      "volume_shares": 10000
+    },
+    {
+      "id": "open-11-0",
+      "asset": "synthetic:alpha",
+      "session": "2024-01-17",
+      "kind": "open",
+      "available_at": "2024-01-17T14:30:00Z",
+      "price_cents": 687
+    },
+    {
+      "id": "close-11-0",
+      "asset": "synthetic:alpha",
+      "session": "2024-01-17",
+      "kind": "close",
+      "available_at": "2024-01-17T21:00:00Z",
+      "price_cents": 698,
+      "volume_shares": 10000
+    },
+    {
+      "id": "open-11-1",
+      "asset": "synthetic:beta",
+      "session": "2024-01-17",
+      "kind": "open",
+      "available_at": "2024-01-17T14:30:00Z",
+      "price_cents": 1420
+    },
+    {
+      "id": "close-11-1",
+      "asset": "synthetic:beta",
+      "session": "2024-01-17",
+      "kind": "close",
+      "available_at": "2024-01-17T21:00:00Z",
+      "price_cents": 1431,
+      "volume_shares": 10000
+    },
+    {
+      "id": "open-12-0",
+      "asset": "synthetic:alpha",
+      "session": "2024-01-18",
+      "kind": "open",
+      "available_at": "2024-01-18T14:30:00Z",
+      "price_cents": 700
+    },
+    {
+      "id": "close-12-0",
+      "asset": "synthetic:alpha",
+      "session": "2024-01-18",
+      "kind": "close",
+      "available_at": "2024-01-18T21:00:00Z",
+      "price_cents": 711,
+      "volume_shares": 10000
+    },
+    {
+      "id": "open-12-1",
+      "asset": "synthetic:beta",
+      "session": "2024-01-18",
+      "kind": "open",
+      "available_at": "2024-01-18T14:30:00Z",
+      "price_cents": 1380
+    },
+    {
+      "id": "close-12-1",
+      "asset": "synthetic:beta",
+      "session": "2024-01-18",
+      "kind": "close",
+      "available_at": "2024-01-18T21:00:00Z",
+      "price_cents": 1391,
+      "volume_shares": 10000
+    },
+    {
+      "id": "open-13-0",
+      "asset": "synthetic:alpha",
+      "session": "2024-01-19",
+      "kind": "open",
+      "available_at": "2024-01-19T14:30:00Z",
+      "price_cents": 712
+    },
+    {
+      "id": "close-13-0",
+      "asset": "synthetic:alpha",
+      "session": "2024-01-19",
+      "kind": "close",
+      "available_at": "2024-01-19T21:00:00Z",
+      "price_cents": 723,
+      "volume_shares": 10000
+    },
+    {
+      "id": "open-13-1",
+      "asset": "synthetic:beta",
+      "session": "2024-01-19",
+      "kind": "open",
+      "available_at": "2024-01-19T14:30:00Z",
+      "price_cents": 1340
+    },
+    {
+      "id": "close-13-1",
+      "asset": "synthetic:beta",
+      "session": "2024-01-19",
+      "kind": "close",
+      "available_at": "2024-01-19T21:00:00Z",
+      "price_cents": 1351,
+      "volume_shares": 10000
+    },
+    {
+      "id": "open-14-0",
+      "asset": "synthetic:alpha",
+      "session": "2024-01-22",
+      "kind": "open",
+      "available_at": "2024-01-22T14:30:00Z",
+      "price_cents": 725
+    },
+    {
+      "id": "close-14-0",
+      "asset": "synthetic:alpha",
+      "session": "2024-01-22",
+      "kind": "close",
+      "available_at": "2024-01-22T21:00:00Z",
+      "price_cents": 736,
+      "volume_shares": 10000
+    },
+    {
+      "id": "open-14-1",
+      "asset": "synthetic:beta",
+      "session": "2024-01-22",
+      "kind": "open",
+      "available_at": "2024-01-22T14:30:00Z",
+      "price_cents": 1300
+    },
+    {
+      "id": "close-14-1",
+      "asset": "synthetic:beta",
+      "session": "2024-01-22",
+      "kind": "close",
+      "available_at": "2024-01-22T21:00:00Z",
+      "price_cents": 1311,
+      "volume_shares": 10000
+    },
+    {
+      "id": "open-15-0",
+      "asset": "synthetic:alpha",
+      "session": "2024-01-23",
+      "kind": "open",
+      "available_at": "2024-01-23T14:30:00Z",
+      "price_cents": 737
+    },
+    {
+      "id": "close-15-0",
+      "asset": "synthetic:alpha",
+      "session": "2024-01-23",
+      "kind": "close",
+      "available_at": "2024-01-23T21:00:00Z",
+      "price_cents": 748,
+      "volume_shares": 10000
+    },
+    {
+      "id": "open-15-1",
+      "asset": "synthetic:beta",
+      "session": "2024-01-23",
+      "kind": "open",
+      "available_at": "2024-01-23T14:30:00Z",
+      "price_cents": 1260
+    },
+    {
+      "id": "close-15-1",
+      "asset": "synthetic:beta",
+      "session": "2024-01-23",
+      "kind": "close",
+      "available_at": "2024-01-23T21:00:00Z",
+      "price_cents": 1271,
+      "volume_shares": 10000
+    }
+  ],
+  "actions": [
+    {
+      "id": "split-alpha",
+      "asset": "synthetic:alpha",
+      "session": "2024-01-15",
+      "known_at": "2024-01-12T21:00:00Z",
+      "kind": "split",
+      "numerator": 2,
+      "denominator": 1
+    },
+    {
+      "id": "dividend-beta",
+      "asset": "synthetic:beta",
+      "session": "2024-01-17",
+      "known_at": "2024-01-02T21:00:00Z",
+      "kind": "dividend",
+      "cents_per_share": 3
+    }
+  ]
+}

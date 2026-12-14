@@ -110,3 +110,15 @@ reconciliation. Books are separated between portfolio and run scopes.
 - `make test-integration` was blocked by Docker socket permissions. PostgreSQL
   concurrency, rollback, immutability and run isolation cases are implemented
   in the disposable database tests and remain unverified in this session.
+
+## Stage 6
+
+Implemented offline historical replay, four deterministic strategy rules,
+reconciled run-local journals, benchmark comparison and chronological
+walk-forward evaluation. Pinned replay JSON is separate from the PostgreSQL
+market catalog because opening-price availability must be explicit.
+
+- `make check`, `make test` and `make demo-backtest` passed. Tests cover
+  future publications, holdout isolation, split-adjusted factors, fractional
+  liquidation, costs, missing opening quotes, and pinned-run reproducibility.
+- `make test-integration` remains blocked by Docker socket permissions.

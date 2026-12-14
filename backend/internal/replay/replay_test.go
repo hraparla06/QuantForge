@@ -64,3 +64,39 @@ func TestExecutionCostsLiquidityAndActions(t *testing.T) {
 		t.Fatalf("unexpected cost, participation or split: %+v", result)
 	}
 }
+
+func TestSplitNormalizesBookValueAndLiquidatesFractionalResidual(t *testing.T) {
+	data := example()
+	data.Actions = []Action{{ID: "split", Asset: "abc", Session: "2024-01-03", Known: data.Sessions[0].Close,
+		Kind: "split", Numerator: 3, Denominator: 2}}
+	open := data.Sessions[1].Open
+	// Move the split to a new session after the initial fill, but before a
+	// later zero-weight decision and its fill at the next eligible open.
+	data.Sessions = append(data.Sessions, Session{"2024-01-05", data.Sessions[2].Open.Add(24 * time.Hour), data.Sessions[2].Close.Add(24 * time.Hour)})
+	data.Actions[0].Session = "2024-01-04"
+	data.Observations = append(data.Observations,
+		Observation{ID: "open-2", Asset: "abc", Session: "2024-01-03", Kind: "open", At: open, Price: 1000},
+		Observation{ID: "open-4", Asset: "abc", Session: "2024-01-05", Kind: "open", At: data.Sessions[3].Open, Price: 1000},
+		Observation{ID: "close-4", Asset: "abc", Session: "2024-01-05", Kind: "close", At: data.Sessions[3].Close, Price: 1000, Volume: 100},
+		Observation{ID: "book", Asset: "abc", Session: "2023-12-31", Kind: "fact", At: data.Sessions[0].Close,
+			Field: "book_value_per_share_cents", Value: 1500})
+	result, err := Run(data, Config{InitialCash: 1000}, func(view View) (Targets, error) {
+		switch view.Session {
+		case "2024-01-02":
+			return Targets{"abc": 10000}, nil
+		case "2024-01-04":
+			if view.Facts["abc"]["book_value_per_share_cents"] != 1000 {
+				t.Fatal("per-share book value did not follow share units")
+			}
+			return Targets{}, nil
+		default:
+			return nil, nil
+		}
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(result.Fills) != 2 || result.Fills[1].QuantityMicros != 1500000 || len(result.Positions) != 0 {
+		t.Fatalf("fractional liquidation failed: %+v", result.Fills)
+	}
+}

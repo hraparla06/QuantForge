@@ -68,3 +68,13 @@ ledger:
 
 demo-ledger: ledger
 	build/quantforge-ledger replay testdata/ledger/portfolio.json
+
+.PHONY: backtest demo-backtest
+backtest:
+	mkdir -p build
+	cd backend && go build -o ../build/quantforge-backtest ./cmd/backtest
+
+demo-backtest: backtest
+	build/quantforge-backtest run testdata/golden/replay.json momentum > build/backtest-report.json
+	build/quantforge-backtest walk testdata/golden/replay.json > build/walk-forward-report.json
+	@echo "Backtest reports written to build/backtest-report.json and build/walk-forward-report.json"
