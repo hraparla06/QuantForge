@@ -140,3 +140,24 @@ func validateReport(data []byte) error {
 	}
 	return nil
 }
+
+type RiskSummary struct {
+	Model    string  `json:"model"`
+	RNG      string  `json:"rng"`
+	VaR      float64 `json:"var"`
+	ES       float64 `json:"es"`
+	Mean     float64 `json:"mean_terminal_wealth"`
+	Variance float64 `json:"terminal_variance"`
+}
+
+func DecodeSummary(data []byte) (RiskSummary, error) {
+	if err := validateReport(data); err != nil {
+		return RiskSummary{}, err
+	}
+	var value report
+	if err := json.Unmarshal(data, &value); err != nil {
+		return RiskSummary{}, err
+	}
+	return RiskSummary{Model: value.Model, RNG: value.RNG,
+		VaR: *value.VaR, ES: *value.ES, Mean: *value.Mean, Variance: *value.Variance}, nil
+}

@@ -174,3 +174,36 @@ func (w Worker) Run(ctx context.Context, input []byte, previous string) (Receipt
 func (w Worker) Index(ctx context.Context, input []byte) ([]byte, error) {
 	return w.call(ctx, input, "index")
 }
+
+// VerifiedReport is a validated immutable research artifact. Events still
+// carry individual verification and citation metadata.
+type VerifiedReport struct {
+	Hash       string
+	Instrument string
+	AsOf       time.Time
+	Snapshot   string
+	Thesis     string
+	Events     []json.RawMessage
+	Fallback   bool
+}
+
+func LoadReport(artifacts *storage.Artifacts, hash string) (VerifiedReport, error) {
+	data, err := artifacts.Get(hash)
+	if err != nil {
+		return VerifiedReport{}, err
+	}
+	value, thesis, err := validate(data)
+	if err != nil {
+		return VerifiedReport{}, err
+	}
+	var provenance struct {
+		Provider struct {
+			Fallback string `json:"fallback"`
+		} `json:"provider"`
+	}
+	if err = json.Unmarshal(data, &provenance); err != nil {
+		return VerifiedReport{}, err
+	}
+	return VerifiedReport{Hash: hash, Instrument: value.Instrument, AsOf: value.AsOf, Snapshot: value.Snapshot,
+		Thesis: thesis, Events: value.Events, Fallback: provenance.Provider.Fallback != ""}, nil
+}
