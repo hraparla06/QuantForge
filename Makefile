@@ -153,3 +153,7 @@ test-database-outage: engine api worker
 .PHONY: test-ollama
 test-ollama:
 	PYTHONPATH=research .venv/bin/python scripts/smoke-ollama.py
+
+.PHONY: benchmark-market
+benchmark-market:
+	bash scripts/test-db.sh --benchmark-market

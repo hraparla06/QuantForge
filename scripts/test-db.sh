@@ -95,6 +95,12 @@ for run in 1 2; do
     sql < database/migrations/0003_market_data.sql
     [[ $(sql -c 'SELECT string_agg(version::text,chr(44) ORDER BY version) FROM quantforge.schema_migrations') == 1,2,3 ]]
 done
+if [[ ${1:-} == --benchmark-market ]]; then
+    cd backend
+    QF_TEST_POSTGRES=1 GOTOOLCHAIN=local GOCACHE="$root/build/go-cache" \
+        go test ./internal/marketdata -run '^$' -bench '^BenchmarkMarketPostgres$' -benchtime=5x
+    exit 0
+fi
 (
     cd backend
     QF_TEST_POSTGRES=1 GOTOOLCHAIN=local GOCACHE="$root/build/go-cache" go test ./internal/marketdata -run '^TestMarketPostgres$' -count=1 -v
