@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -58,6 +60,47 @@ func TestAsyncSubmission(t *testing.T) {
 			if err := json.Unmarshal(response.Body.Bytes(), &job); err != nil || job.RunID != "run" {
 				t.Fatalf("invalid accepted response: %s", response.Body)
 			}
+		}
+	}
+}
+
+type completedRunQueue struct {
+	scheduler.Queue
+	run scheduler.Job
+}
+
+func (q completedRunQueue) Run(context.Context, string) (scheduler.Job, error) {
+	return q.run, nil
+}
+
+func TestRunRejectsCorruptReportUntilRestored(t *testing.T) {
+	root := t.TempDir()
+	artifacts, err := storage.Open(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	report := []byte(`{"schema_version":1}`)
+	hash, err := artifacts.Put(report)
+	if err != nil {
+		t.Fatal(err)
+	}
+	queue := completedRunQueue{run: scheduler.Job{RunID: "run", Status: "succeeded", ResultHash: hash}}
+	handler := NewRuntimeHandler(queue, artifacts)
+	for _, check := range []struct {
+		bytes  []byte
+		status int
+		want   string
+	}{
+		{[]byte(`{"schema_version":999}`), http.StatusServiceUnavailable, `{"code":"artifact_unavailable"}`},
+		{report, http.StatusOK, `"result":{"schema_version":1}`},
+	} {
+		if err := os.WriteFile(filepath.Join(root, hash), check.bytes, 0600); err != nil {
+			t.Fatal(err)
+		}
+		response := httptest.NewRecorder()
+		handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/api/v1/runs/run", nil))
+		if response.Code != check.status || !strings.Contains(response.Body.String(), check.want) {
+			t.Fatalf("got HTTP %d: %s", response.Code, response.Body)
 		}
 	}
 }

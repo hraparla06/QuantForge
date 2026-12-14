@@ -2,7 +2,11 @@ package compute
 
 import (
 	"context"
+	"crypto/sha256"
 	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/hraparla06/QuantForge/backend/internal/scheduler"
@@ -15,6 +19,7 @@ type stubLeases struct {
 	completed string
 	failure   string
 	stale     bool
+	retry     bool
 }
 
 func (s *stubLeases) Claim(context.Context) (scheduler.Job, error) { return s.job, nil }
@@ -27,8 +32,9 @@ func (s *stubLeases) Complete(_ context.Context, job scheduler.Job, hash, _ stri
 	return nil
 }
 
-func (s *stubLeases) Fail(_ context.Context, _ scheduler.Job, failure string, _ bool) error {
+func (s *stubLeases) Fail(_ context.Context, _ scheduler.Job, failure string, retry bool) error {
 	s.failure = failure
+	s.retry = retry
 	return nil
 }
 
@@ -69,5 +75,40 @@ func TestWorkerUsesSnapshotAndFencedPublication(t *testing.T) {
 	queue.job.InputHash = "unreadable"
 	if err := worker.Step(context.Background()); err != nil || queue.failure != "snapshot_unavailable" {
 		t.Fatalf("corrupt input was not recorded: %s %v", queue.failure, err)
+	}
+}
+
+func TestWorkerRetriesAfterArtifactWriteFailure(t *testing.T) {
+	root := t.TempDir()
+	artifacts, err := storage.Open(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	input, err := artifacts.Put([]byte("snapshot"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	report := []byte("report")
+	hash := fmt.Sprintf("%x", sha256.Sum256(report))
+	path := filepath.Join(root, hash)
+	if err := os.Mkdir(path, 0700); err != nil {
+		t.Fatal(err)
+	}
+	queue := &stubLeases{job: scheduler.Job{InputHash: input, Attempt: 1}}
+	worker := Worker{Queue: queue, Artifacts: artifacts, Runner: runnerFunc(func(context.Context, []byte, string) ([]byte, string, error) {
+		return report, "engine", nil
+	})}
+	if err := worker.Step(context.Background()); err != nil || queue.failure != "artifact_write_failed" || !queue.retry || queue.completed != "" {
+		t.Fatalf("failed write: failure=%q retry=%t published=%q err=%v", queue.failure, queue.retry, queue.completed, err)
+	}
+	if err := os.Remove(path); err != nil {
+		t.Fatal(err)
+	}
+	queue.job.Attempt++
+	if err := worker.Step(context.Background()); err != nil || queue.completed != hash {
+		t.Fatalf("retry: published=%q err=%v", queue.completed, err)
+	}
+	if data, err := artifacts.Get(hash); err != nil || string(data) != string(report) {
+		t.Fatalf("published report: %q %v", data, err)
 	}
 }
