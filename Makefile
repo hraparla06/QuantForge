@@ -149,3 +149,7 @@ benchmark-jobs: engine api worker
 .PHONY: test-database-outage
 test-database-outage: engine api worker
 	bash scripts/test-db.sh --database-outage
+
+.PHONY: test-ollama
+test-ollama:
+	PYTHONPATH=research .venv/bin/python scripts/smoke-ollama.py
