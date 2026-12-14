@@ -1,0 +1,6 @@
+instrument,currency,calendar,provider,provider_id,revision,kind,series,effective,published,known,source_url,open,high,low,close,volume,value
+synthetic:abc,USD,XNYS,synthetic,ABC,bar1,bar,raw,2024-01-02,2024-01-02T21:00:00Z,2024-01-02T21:05:00Z,fixture://quantforge/prices,100,105,99,104,2000,
+synthetic:abc,USD,XNYS,synthetic,ABC,ticker1,ticker,listing,2024-01-02,2024-01-02T14:00:00Z,2024-01-02T14:00:00Z,fixture://quantforge/tickers,,,,,,ABC
+synthetic:abc,USD,XNYS,synthetic,ABC,session1,session,calendar,2024-01-02,2024-01-01T14:00:00Z,2024-01-01T14:00:00Z,fixture://quantforge/calendar,,,,,,open
+synthetic:abc,USD,XNYS,synthetic,ABC,cash1,action,dividend,2024-02-01,2024-01-04T14:00:00Z,2024-01-04T14:01:00Z,fixture://quantforge/actions,,,,,,0.25
+synthetic:abc,USD,XNYS,synthetic,ABC,holding1,holding,portfolio:demo,2024-01-02,2024-01-02T22:00:00Z,2024-01-02T22:01:00Z,fixture://quantforge/holdings,,,,,,4.125

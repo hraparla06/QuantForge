@@ -1,4 +1,4 @@
-.PHONY: doctor bootstrap check test engine api test-integration demo demo-risk benchmark worker
+.PHONY: doctor bootstrap check test engine api test-integration demo demo-risk benchmark worker market
 
 export GOTOOLCHAIN := local
 export GOPROXY := off
@@ -56,3 +56,7 @@ benchmark:
 	cmake --build build/benchmark --target quantforge-simulation-benchmark
 	"$(BENCHMARK_PYTHON)" engine/benchmarks/benchmark.py --engine build/benchmark/quantforge-simulation-benchmark --output build/simulation-benchmark.json $(BENCHMARK_ARGS)
 	@echo "Benchmark data written to build/simulation-benchmark.json"
+
+market:
+	mkdir -p build
+	cd backend && go build -o ../build/quantforge-market ./cmd/market

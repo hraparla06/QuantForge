@@ -117,9 +117,28 @@ func (p *Postgres) Referenced(ctx context.Context) (map[string]bool, error) {
 	if err != nil {
 		return nil, err
 	}
+	version, err := p.query(ctx, "SELECT version FROM quantforge.schema_migrations WHERE version=3")
+	if err != nil {
+		return nil, err
+	}
+	if string(version) == "3" {
+		market, err := p.query(ctx, "SELECT raw_hash FROM quantforge.market_imports UNION SELECT manifest_hash FROM quantforge.market_snapshots")
+		if err != nil {
+			return nil, err
+		}
+		payload = append(append(payload, '\n'), market...)
+	}
 	hashes := make(map[string]bool)
 	for _, hash := range strings.Fields(string(payload)) {
 		hashes[hash] = true
 	}
 	return hashes, nil
 }
+
+// Query executes locally constructed SQL over the configured psql transport.
+func (p *Postgres) Query(ctx context.Context, sql string) ([]byte, error) {
+	return p.query(ctx, sql)
+}
+
+// SQLText safely encodes data used by fixed SQL statements.
+func SQLText(value string) string { return sqlText(value) }

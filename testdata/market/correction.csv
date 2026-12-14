@@ -1,0 +1,2 @@
+instrument,currency,calendar,provider,provider_id,revision,kind,series,effective,published,known,source_url,open,high,low,close,volume,value
+synthetic:abc,USD,XNYS,synthetic,ABC,bar2,bar,raw,2024-01-02,2024-01-03T12:00:00Z,2024-01-03T12:10:00Z,fixture://quantforge/prices,100,105,99,103,2001,
