@@ -25,3 +25,4 @@ jobs:
       - run: make test CMAKE_ARGS=-DQF_REQUIRE_EIGEN=ON
       - run: make demo-risk CMAKE_ARGS=-DQF_REQUIRE_EIGEN=ON
       - run: make demo
+      - run: make test-dashboard CMAKE_ARGS=-DQF_REQUIRE_EIGEN=ON

@@ -123,3 +123,7 @@ dashboard-data: demo-backtest demo-research demo-scenario benchmark-quant ledger
 
 dashboard: dashboard-data api
 	build/quantforge-api -dashboard frontend -reports build
+
+.PHONY: test-dashboard
+test-dashboard: dashboard-data
+	cd backend && QF_TEST_DASHBOARD_ROOT="$(CURDIR)" go test ./internal/api -run '^TestGeneratedDashboard$$' -count=1
