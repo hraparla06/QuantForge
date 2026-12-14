@@ -3,7 +3,13 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 case ${1:-} in
     ""|--worker-crash|--benchmark) ;;
-    *) echo 'Usage: scripts/demo-job.sh [--worker-crash|--benchmark]' >&2; exit 2 ;;
+    --database-outage)
+        if [[ ! ${2:-} =~ ^qf-smoke-[a-z0-9]+$ || ${QF_PSQL_CONTAINER:-} != "$2" ]]; then
+            echo 'Run the database outage drill through scripts/test-db.sh.' >&2
+            exit 2
+        fi
+        ;;
+    *) echo 'Usage: scripts/demo-job.sh [--worker-crash|--benchmark|--database-outage CONTAINER]' >&2; exit 2 ;;
 esac
 scratch=$(mktemp -d)
 api_pid=
@@ -63,6 +69,34 @@ if [[ ${1:-} == --benchmark ]]; then
     echo 'Job latency written to build/job-benchmark.json'
     exit 0
 fi
+verify_database_restart() {
+    local container=$1 route code restored attempt
+    docker stop --time 5 "$container" >/dev/null
+    curl --noproxy '*' --max-time 5 -fsS "$base/healthz" >/dev/null
+    for route in readyz "api/v1/runs/$run_id"; do
+        code=$(curl --noproxy '*' --max-time 5 -sS -o /dev/null -w '%{http_code}' "$base/$route")
+        if [[ $code != 503 ]]; then
+            echo "Expected HTTP 503 while PostgreSQL was stopped for /$route, got $code." >&2
+            return 1
+        fi
+    done
+    docker start "$container" >/dev/null
+    for ((attempt=1; attempt<=30; attempt++)); do
+        if curl --noproxy '*' --max-time 5 -fsS "$base/readyz" >/dev/null 2>&1; then
+            restored=$(curl --noproxy '*' --max-time 5 -fsS "$base/api/v1/runs/$run_id")
+            if [[ $restored != "$response" ]]; then
+                echo 'The restored run differs from its verified pre-outage result.' >&2
+                return 1
+            fi
+            echo 'PostgreSQL restart restored readiness and the original simulation result.'
+            return 0
+        fi
+        sleep 0.5
+    done
+    echo 'API readiness did not recover after PostgreSQL restart.' >&2
+    return 1
+}
+
 accepted=$(curl --noproxy '*' --max-time 10 -fsS -H 'Idempotency-Key: demo-simulation' \
     -H 'Content-Type: application/json' --data-binary @testdata/simulation/one-asset.json \
     "$base/api/v1/simulations")
@@ -93,6 +127,9 @@ for ((attempt=1; attempt<=60; attempt++)); do
                 curl --noproxy '*' --max-time 10 -fsS "$base/api/v1/jobs/$job_id" |
                     python3 -c 'import json,sys; data=json.load(sys.stdin); assert data["attempt"] == 2 and data["status"] == "succeeded", data'
                 echo "Replacement worker reclaimed the expired lease on attempt two."
+            fi
+            if [[ ${1:-} == --database-outage ]]; then
+                verify_database_restart "$2"
             fi
             echo "Durable simulation completed and result verified: $run_id"
             exit 0

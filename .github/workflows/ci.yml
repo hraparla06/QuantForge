@@ -29,3 +29,4 @@ jobs:
       - run: make test-recovery
       - run: make test-sanitizers CMAKE_ARGS=-DQF_REQUIRE_EIGEN=ON
       - run: make benchmark-jobs QF_JOB_BENCHMARK_COUNT=3
+      - run: make test-database-outage

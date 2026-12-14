@@ -2,6 +2,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+if [[ ${1:-} == --database-outage && ${QF_NATIVE_DB:-0} == 1 ]]; then
+    echo 'The outage drill requires a disposable Docker PostgreSQL container.' >&2
+    exit 2
+fi
+
 # Use a project-scoped temporary container, with no published host port.
 if [[ ${QF_NATIVE_DB:-0} != 1 ]]; then
     temp=$(mktemp -d)
@@ -81,6 +86,7 @@ root="$PWD"
 )
 case ${1:-} in
     --demo) bash scripts/demo-job.sh ;;
+    --database-outage) bash scripts/demo-job.sh --database-outage "$project"; exit 0 ;;
     --benchmark) bash scripts/demo-job.sh --benchmark; exit 0 ;;
     --worker-crash) bash scripts/demo-job.sh --worker-crash; exit 0 ;;
 esac

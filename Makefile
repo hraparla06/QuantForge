@@ -145,3 +145,7 @@ benchmark-api:
 .PHONY: benchmark-jobs
 benchmark-jobs: engine api worker
 	bash scripts/test-db.sh --benchmark
+
+.PHONY: test-database-outage
+test-database-outage: engine api worker
+	bash scripts/test-db.sh --database-outage
