@@ -81,6 +81,7 @@ root="$PWD"
 )
 case ${1:-} in
     --demo) bash scripts/demo-job.sh ;;
+    --benchmark) bash scripts/demo-job.sh --benchmark; exit 0 ;;
     --worker-crash) bash scripts/demo-job.sh --worker-crash; exit 0 ;;
 esac
 

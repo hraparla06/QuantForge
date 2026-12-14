@@ -141,3 +141,7 @@ test-sanitizers:
 .PHONY: benchmark-api
 benchmark-api:
 	cd backend && go test ./internal/api -run '^$$' -bench '^BenchmarkAPIHandler$$' -benchtime=2000x -count=5
+
+.PHONY: benchmark-jobs
+benchmark-jobs: engine api worker
+	bash scripts/test-db.sh --benchmark

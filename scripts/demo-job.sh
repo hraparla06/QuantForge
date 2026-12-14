@@ -2,8 +2,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 case ${1:-} in
-    ""|--worker-crash) ;;
-    *) echo 'Usage: scripts/demo-job.sh [--worker-crash]' >&2; exit 2 ;;
+    ""|--worker-crash|--benchmark) ;;
+    *) echo 'Usage: scripts/demo-job.sh [--worker-crash|--benchmark]' >&2; exit 2 ;;
 esac
 scratch=$(mktemp -d)
 api_pid=
@@ -48,6 +48,17 @@ if ! read -r address < "$scratch/address" || [[ ! $address =~ ^127\.0\.0\.1:[0-9
 fi
 base="http://$address"
 curl --noproxy '*' --max-time 10 -fsS "$base/readyz" >/dev/null
+if [[ ${1:-} == --benchmark ]]; then
+    temporary_report=$(mktemp build/.job-benchmark.XXXXXX)
+    if ! python3 scripts/benchmark-jobs.py "$base" --count "${QF_JOB_BENCHMARK_COUNT:-30}" > "$temporary_report"; then
+        rm -f -- "$temporary_report"
+        cat "$scratch/worker.log" >&2
+        exit 1
+    fi
+    mv -- "$temporary_report" build/job-benchmark.json
+    echo 'Job latency written to build/job-benchmark.json'
+    exit 0
+fi
 accepted=$(curl --noproxy '*' --max-time 10 -fsS -H 'Idempotency-Key: demo-simulation' \
     -H 'Content-Type: application/json' --data-binary @testdata/simulation/one-asset.json \
     "$base/api/v1/simulations")
