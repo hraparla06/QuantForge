@@ -5,6 +5,7 @@ import (
 	"errors"
 	"flag"
 	"log"
+	"log/slog"
 	"os"
 	"os/signal"
 	"syscall"
@@ -69,7 +70,8 @@ func main() {
 		log.Fatal(err)
 	}
 	engine.WorkRoot = *root
-	worker := compute.Worker{Queue: queue, Artifacts: artifacts, Runner: engine}
+	logger := slog.New(slog.NewJSONHandler(os.Stderr, nil))
+	worker := compute.Worker{Queue: queue, Artifacts: artifacts, Runner: engine, Logger: logger}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	for ctx.Err() == nil {
@@ -78,7 +80,7 @@ func main() {
 			continue
 		}
 		if !errors.Is(err, scheduler.ErrMissing) && !errors.Is(err, scheduler.ErrStale) && ctx.Err() == nil {
-			log.Print(err)
+			logger.ErrorContext(ctx, "worker_step_failed")
 		}
 		delay := defaultPollInterval
 		if errors.Is(err, scheduler.ErrMissing) {

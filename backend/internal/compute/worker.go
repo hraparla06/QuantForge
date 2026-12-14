@@ -3,6 +3,7 @@ package compute
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"os"
 	"strings"
 	"time"
@@ -19,6 +20,7 @@ type Worker struct {
 	Queue     scheduler.Leases
 	Artifacts *storage.Artifacts
 	Runner    Runner
+	Logger    *slog.Logger
 }
 
 func (w Worker) Step(ctx context.Context) error {
@@ -26,9 +28,21 @@ func (w Worker) Step(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	logger := w.Logger
+	if logger != nil {
+		logger = logger.With("job_id", job.ID, "run_id", job.RunID, "attempt", job.Attempt)
+		logger.InfoContext(ctx, "job_claimed")
+	}
+	fail := func(code string, retry bool) error {
+		err := w.Queue.Fail(ctx, job, code, retry)
+		if err == nil && logger != nil {
+			logger.WarnContext(ctx, "job_failed", "failure", code, "retry_eligible", retry && job.Attempt < 3)
+		}
+		return err
+	}
 	input, err := w.Artifacts.Get(job.InputHash)
 	if err != nil {
-		return w.Queue.Fail(ctx, job, "snapshot_unavailable", !errors.Is(err, storage.ErrCorrupt) && !errors.Is(err, os.ErrNotExist))
+		return fail("snapshot_unavailable", !errors.Is(err, storage.ErrCorrupt) && !errors.Is(err, os.ErrNotExist))
 	}
 	expected := ""
 	if strings.HasPrefix(job.Scope, "replay:") || strings.HasPrefix(job.Scope, "scenario:") {
@@ -65,16 +79,20 @@ func (w Worker) Step(ctx context.Context) error {
 	if runErr != nil {
 		switch {
 		case errors.Is(runErr, ErrRejected):
-			return w.Queue.Fail(ctx, job, "invalid_model", false)
+			return fail("invalid_model", false)
 		case errors.Is(runErr, ErrEngineMismatch):
-			return w.Queue.Fail(ctx, job, "engine_version_unavailable", false)
+			return fail("engine_version_unavailable", false)
 		default:
-			return w.Queue.Fail(ctx, job, "compute_failed", true)
+			return fail("compute_failed", true)
 		}
 	}
 	hash, err := w.Artifacts.Put(data)
 	if err != nil {
-		return w.Queue.Fail(ctx, job, "artifact_write_failed", true)
+		return fail("artifact_write_failed", true)
 	}
-	return w.Queue.Complete(ctx, job, hash, engine)
+	err = w.Queue.Complete(ctx, job, hash, engine)
+	if err == nil && logger != nil {
+		logger.InfoContext(ctx, "job_published")
+	}
+	return err
 }

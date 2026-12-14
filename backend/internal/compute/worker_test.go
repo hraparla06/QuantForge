@@ -1,12 +1,16 @@
 package compute
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/hraparla06/QuantForge/backend/internal/scheduler"
@@ -110,5 +114,44 @@ func TestWorkerRetriesAfterArtifactWriteFailure(t *testing.T) {
 	}
 	if data, err := artifacts.Get(hash); err != nil || string(data) != string(report) {
 		t.Fatalf("published report: %q %v", data, err)
+	}
+}
+
+func TestWorkerLogsAttemptWithoutPayloads(t *testing.T) {
+	artifacts, err := storage.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	input, err := artifacts.Put([]byte("private holdings"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	queue := &stubLeases{job: scheduler.Job{ID: "fixture-job", RunID: "fixture-run", InputHash: input, Attempt: 2}}
+	var output bytes.Buffer
+	worker := Worker{
+		Queue: queue, Artifacts: artifacts,
+		Logger: slog.New(slog.NewJSONHandler(&output, nil)),
+		Runner: runnerFunc(func(context.Context, []byte, string) ([]byte, string, error) {
+			return nil, "", errors.New("private engine diagnostics")
+		}),
+	}
+	if err := worker.Step(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(output.String(), "private") || strings.Contains(output.String(), input) {
+		t.Fatal("worker log included private data")
+	}
+	decoder := json.NewDecoder(&output)
+	for _, event := range []string{"job_claimed", "job_failed"} {
+		var record map[string]any
+		if err := decoder.Decode(&record); err != nil {
+			t.Fatal(err)
+		}
+		if record["msg"] != event || record["job_id"] != "fixture-job" || record["run_id"] != "fixture-run" || record["attempt"] != float64(2) {
+			t.Fatalf("unexpected event: %v", record)
+		}
+		if event == "job_failed" && (record["failure"] != "compute_failed" || record["retry_eligible"] != true) {
+			t.Fatalf("unexpected failure: %v", record)
+		}
 	}
 }
