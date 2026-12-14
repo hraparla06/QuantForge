@@ -10,18 +10,23 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"time"
 )
 
-type Postgres struct{ argv []string }
+type Postgres struct {
+	argv      []string
+	container string
+}
 
 func NewPostgres() *Postgres {
 	psql := []string{"psql", "-X", "-v", "ON_ERROR_STOP=1", "-Atq"}
-	if container := os.Getenv("QF_PSQL_CONTAINER"); container != "" {
+	container := os.Getenv("QF_PSQL_CONTAINER")
+	if container != "" {
 		psql = append([]string{"docker", "exec", "-i", container}, append(psql, "-U", "quantforge", "-d", "quantforge")...)
 	}
-	return &Postgres{argv: psql}
+	return &Postgres{argv: psql, container: container}
 }
 
 // sqlText embeds data bytes in a fixed SQL expression. Only hexadecimal digits
@@ -35,9 +40,16 @@ const columns = "id,run_id,status,input_hash,result_hash,attempt,failure,engine_
 func (p *Postgres) query(ctx context.Context, sql string) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
-	command := exec.CommandContext(ctx, p.argv[0], p.argv[1:]...)
-	command.Stdin = strings.NewReader("SET statement_timeout='3500ms';\n" + sql + ";\n")
-	output, err := command.Output()
+	statement := "SET statement_timeout='3500ms';\n" + sql + ";\n"
+	var output []byte
+	var err error
+	if p.container != "" && len(statement) > 128<<10 {
+		output, err = p.queryFile(ctx, statement)
+	} else {
+		command := exec.CommandContext(ctx, p.argv[0], p.argv[1:]...)
+		command.Stdin = strings.NewReader(statement)
+		output, err = command.Output()
+	}
 	if err != nil {
 		if ctx.Err() != nil {
 			return nil, ctx.Err()
@@ -45,6 +57,31 @@ func (p *Postgres) query(ctx context.Context, sql string) ([]byte, error) {
 		return nil, fmt.Errorf("PostgreSQL command failed: %w", err)
 	}
 	return bytes.TrimSpace(output), nil
+}
+
+// queryFile avoids streaming bulk SQL through Docker's interactive exec input.
+func (p *Postgres) queryFile(ctx context.Context, statement string) ([]byte, error) {
+	dir, err := os.MkdirTemp("", "quantforge-sql-")
+	if err != nil {
+		return nil, err
+	}
+	defer os.RemoveAll(dir)
+	path := filepath.Join(dir, "query.sql")
+	if err := os.WriteFile(path, []byte(statement), 0600); err != nil {
+		return nil, err
+	}
+	remote := "/tmp/" + filepath.Base(dir) + ".sql"
+	defer func() {
+		cleanup, cancel := context.WithTimeout(context.WithoutCancel(ctx), 2*time.Second)
+		defer cancel()
+		_ = exec.CommandContext(cleanup, p.argv[0], "exec", p.container, "rm", "-f", remote).Run()
+	}()
+	if err := exec.CommandContext(ctx, p.argv[0], "cp", path, p.container+":"+remote).Run(); err != nil {
+		return nil, fmt.Errorf("stage bulk query: %w", err)
+	}
+	args := append([]string{"exec", p.container}, p.argv[4:]...)
+	args = append(args, "-f", remote)
+	return exec.CommandContext(ctx, p.argv[0], args...).Output()
 }
 
 func (p *Postgres) row(ctx context.Context, sql string) (Job, error) {
