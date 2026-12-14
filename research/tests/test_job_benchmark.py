@@ -21,7 +21,8 @@ class JobBenchmarkTest(unittest.TestCase):
             self.assertEqual(path, "/api/v1/runs/" + run_id)
             return {"run_id": run_id, "status": "succeeded", "result": {"schema_version": 1}}
 
-        result = benchmark.collect(request, b"fixture", 2)
+        result = benchmark.collect(request, b"fixture", 2, "100ms")
+        self.assertEqual(result["worker_idle_poll"], "100ms")
         self.assertEqual(len(set(keys)), 2)
         self.assertEqual(len(result["acceptance_ms"]["samples"]), 2)
         self.assertEqual(len(result["observed_completion_ms"]["samples"]), 2)

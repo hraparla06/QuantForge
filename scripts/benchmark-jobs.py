@@ -21,7 +21,7 @@ def summarize(samples):
     }
 
 
-def collect(request, fixture, count):
+def collect(request, fixture, count, worker_idle_poll="500ms"):
     submissions, completions = [], []
     run_ids = set()
     prefix = uuid4().hex
@@ -51,6 +51,7 @@ def collect(request, fixture, count):
             raise TimeoutError("simulation did not complete before its deadline")
     return {
         "count": count,
+        "worker_idle_poll": worker_idle_poll,
         "poll_interval_ms": POLL_SECONDS * 1000,
         "acceptance_ms": summarize(submissions),
         "observed_completion_ms": summarize(completions),
@@ -61,6 +62,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("base_url")
     parser.add_argument("--count", type=int, choices=range(2, 201), metavar="2..200", default=30)
+    parser.add_argument("--worker-idle-poll", default="500ms", help="worker configuration recorded in the report")
     args = parser.parse_args()
     opener = build_opener(ProxyHandler({}))
 
@@ -78,7 +80,7 @@ def main():
             return json.load(response)
 
     fixture = Path("testdata/simulation/one-asset.json").read_bytes()
-    print(json.dumps(collect(request, fixture, args.count), indent=2))
+    print(json.dumps(collect(request, fixture, args.count, args.worker_idle_poll), indent=2))
 
 
 if __name__ == "__main__":

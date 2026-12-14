@@ -21,8 +21,12 @@ trap cleanup EXIT
 
 build/quantforge-api -port 0 -artifacts "$scratch/artifacts" > "$scratch/address" 2>"$scratch/api.log" &
 api_pid=$!
+worker_idle_poll=500ms
+if [[ ${1:-} == --benchmark ]]; then
+    worker_idle_poll=${QF_WORKER_IDLE_POLL:-500ms}
+fi
 start_worker() {
-    build/quantforge-worker -engine "$1" -artifacts "$scratch/artifacts" >"$scratch/worker.log" 2>&1 &
+    build/quantforge-worker -engine "$1" -idle-poll "$worker_idle_poll" -artifacts "$scratch/artifacts" >"$scratch/worker.log" 2>&1 &
     worker_pid=$!
 }
 engine=build/engine/quantforge-engine
@@ -50,7 +54,7 @@ base="http://$address"
 curl --noproxy '*' --max-time 10 -fsS "$base/readyz" >/dev/null
 if [[ ${1:-} == --benchmark ]]; then
     temporary_report=$(mktemp build/.job-benchmark.XXXXXX)
-    if ! python3 scripts/benchmark-jobs.py "$base" --count "${QF_JOB_BENCHMARK_COUNT:-30}" > "$temporary_report"; then
+    if ! python3 scripts/benchmark-jobs.py "$base" --count "${QF_JOB_BENCHMARK_COUNT:-30}" --worker-idle-poll "$worker_idle_poll" > "$temporary_report"; then
         rm -f -- "$temporary_report"
         cat "$scratch/worker.log" >&2
         exit 1
