@@ -86,3 +86,24 @@ The same-seed results describe a single synthetic contract. The control budget
 includes 12,500 pilot payoffs. Independent SciPy SLSQP solutions differed from
 the local optimizer by less than 1.2e-14 in objective across the four- and
 eight-asset cases. These are fixture measurements rather than service targets.
+
+## API handler latency
+
+Run `make benchmark-api` to repeat five trials of 2,000 sequential requests
+per route. The percentile timer covers `ServeHTTP` with an in-process
+request and response recorder. Go's allocation and average-time figures
+also include constructing those test objects.
+
+Measured on Apple M4, macOS arm64, Go 1.27.4. Each value below is the median
+of the five trial percentiles.
+
+| Route | p50 | p95 |
+| --- | ---: | ---: |
+| Health | 1.125 µs | 1.625 µs |
+| Completed simulation lookup | 16.750 µs | 39.792 µs |
+
+Completed lookup uses a fixed queue response and repeatedly reads and
+verifies the same 48-byte report from the local artifact store. The result
+characterizes warm-cache handler work. TCP, PostgreSQL round trips, queue
+wait, worker execution, and concurrent traffic are outside the measurement.
+[Raw Go benchmark output](benchmarks/api-handler-m4.txt)

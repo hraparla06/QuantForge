@@ -1,0 +1,17 @@
+cd backend && go test ./internal/api -run '^$' -bench '^BenchmarkAPIHandler$' -benchtime=2000x -count=5
+goos: darwin
+goarch: arm64
+pkg: github.com/hraparla06/QuantForge/backend/internal/api
+cpu: Apple M4
+BenchmarkAPIHandler/health-10         	    2000	      3322 ns/op	      1167 p50-ns	      2084 p95-ns	    6202 B/op	      23 allocs/op
+BenchmarkAPIHandler/health-10         	    2000	      3092 ns/op	      1125 p50-ns	      1625 p95-ns	    6202 B/op	      23 allocs/op
+BenchmarkAPIHandler/health-10         	    2000	      2060 ns/op	       917.0 p50-ns	      1417 p95-ns	    6203 B/op	      23 allocs/op
+BenchmarkAPIHandler/health-10         	    2000	      2068 ns/op	       583.0 p50-ns	      1583 p95-ns	    6202 B/op	      23 allocs/op
+BenchmarkAPIHandler/health-10         	    2000	      2999 ns/op	      1125 p50-ns	      1667 p95-ns	    6202 B/op	      23 allocs/op
+BenchmarkAPIHandler/completed_run-10  	    2000	     22133 ns/op	     16500 p50-ns	     39958 p95-ns	    7930 B/op	      32 allocs/op
+BenchmarkAPIHandler/completed_run-10  	    2000	     27491 ns/op	     16791 p50-ns	     47667 p95-ns	    7916 B/op	      32 allocs/op
+BenchmarkAPIHandler/completed_run-10  	    2000	     27195 ns/op	     16500 p50-ns	     39792 p95-ns	    7917 B/op	      32 allocs/op
+BenchmarkAPIHandler/completed_run-10  	    2000	     22696 ns/op	     16750 p50-ns	     37667 p95-ns	    7917 B/op	      32 allocs/op
+BenchmarkAPIHandler/completed_run-10  	    2000	     25299 ns/op	     17000 p50-ns	     38125 p95-ns	    7919 B/op	      32 allocs/op
+PASS
+ok  	github.com/hraparla06/QuantForge/backend/internal/api	0.548s
