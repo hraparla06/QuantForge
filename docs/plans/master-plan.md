@@ -1,10 +1,10 @@
 # QuantForge — master implementation plan
 
-**Status:** Proposed, awaiting stage approval. **Repository:** `https://github.com/hraparla06/QuantForge`. **Goal:** Backend-first financial intelligence and computation platform; no required paid subscriptions or hosted infrastructure.
+**Status:** Original scope implemented with release verification open. C++ expansion architecture approved. Stage 12 execution awaits plan approval. **Repository:** `https://github.com/hraparla06/QuantForge`. **Goal:** Backend-first financial intelligence and computation platform; no required paid subscriptions or hosted infrastructure.
 
 ## Instructions for Codex
 
-Load the installed Superpowers skills for brainstorming, writing-plans, test-driven-development, executing-plans (or subagent-driven-development), systematic-debugging, requesting-code-review and verification-before-completion. Use worktrees only when appropriate and authorized. If skills are unavailable, report that and follow their documented methodology instead; do not claim native execution. Read this plan and inspect the actual repository, Git remote, current branch, working tree, available compilers, local hardware and dependencies. Preserve existing work. Before coding each stage, write a concrete, file-level task plan in `docs/superpowers/plans/` based on the actual tree. Each task specifies interfaces, failing tests, implementation, verification command, expected output and review. Start with Stage 0 only; stop at every stage gate and ask for approval to proceed. No commits, pushes, branch creation or destructive operations without explicit approval; no AI attribution in code or commits. Do not fabricate benchmark results. Keep `docs/progress.md` updated with tests run, outcomes, blockers and design changes. Use red-green-refactor and review security, correctness, concurrency and complexity. If a test fails, reproduce and diagnose before modifying unrelated code.
+Load the installed Superpowers skills for brainstorming, writing-plans, test-driven-development, executing-plans (or subagent-driven-development), systematic-debugging, requesting-code-review and verification-before-completion. Use worktrees only when appropriate and authorized. If skills are unavailable, report that and follow their documented methodology instead; do not claim native execution. Read this plan and inspect the actual repository, Git remote, current branch, working tree, available compilers, local hardware and dependencies. Preserve existing work. Before coding each stage, write a concrete, file-level task plan in `docs/superpowers/plans/` based on the actual tree. Each task specifies interfaces, failing tests, implementation, verification command, expected output and review. For the approved expansion, begin with Stage 12 after its file-level plan is reviewed. Present verification and request approval at each subsequent stage gate. No commits, pushes, branch creation or destructive operations without explicit approval; no AI attribution in code or commits. Do not fabricate benchmark results. Keep `docs/progress.md` updated with tests run, outcomes, blockers and design changes. Use red-green-refactor and review security, correctness, concurrency and complexity. If a test fails, reproduce and diagnose before modifying unrelated code.
 
 Each implementation stage is split into two independently buildable commits with descriptive messages. Omit stage labels, stage numbers and attribution trailers from commit messages. Pushing remains a separate authorization.
 
@@ -200,9 +200,189 @@ Files: `research/intelligence/{providers,retrieval,extraction,verification,thesi
 
 **Gate:** independently runnable demo, truthful documentation, reproducible benchmark data and all critical tests passing. Stop and request approval before final commit/push.
 
+## Approved expansion — stages 12–23
+
+The original local-first plan is estimated at **85–90% complete** as of the
+[current-state assessment](../current-state-assessment.md). Stages 0–11 above
+are the historical scope and retain their original acceptance criteria.
+Implementation and verification evidence lives in [progress](../progress.md).
+Stage 12 closes outstanding release work before the computation expansion.
+The new stages add scope and do not change that original-scope estimate.
+
+### Target architecture for the expansion
+
+| Layer | Ownership |
+| --- | --- |
+| C++20 computation plane | Financial kernels, numerical algorithms, strategy evaluation, causal replay, execution proposals, optimization, derivatives, and isolated synthetic market simulation. |
+| Go control and financial state | REST, CLI, concurrent ingestion, provenance, resource management, idempotency, cancellation, durable jobs, leases, retries, fencing, outbox, persistence, and authoritative exact accounting and reconciliation. |
+| Python research and references | Financial news and filing research, evidence retrieval and verification, optional local Ollama, independent numerical references and evaluation. |
+| PostgreSQL and local artifacts | Transactional persistence and immutable content-addressed inputs, manifests and results. Go owns writes and validates proposed output before publishing. |
+| Browser | Existing lightweight JavaScript dashboard. Add React or TypeScript only to satisfy a concrete functional requirement. |
+
+```mermaid
+flowchart TD
+    UI["JavaScript dashboard and Go CLI"] -->|"Loopback API and local commands"| Go["Go control plane"]
+    Go -->|"Bounded versioned batches"| CPP["C++20 computation plane"]
+    CPP -->|"Analytics and fill proposals"| Go
+    Go -->|"Validated journal commands"| Ledger["Go accounting and reconciliation"]
+    Ledger -->|"Atomic persistence"| DB[("PostgreSQL")]
+    Go -->|"Jobs, revisions and outbox"| DB
+    Go -->|"Immutable artifacts"| Store[("Local content-addressed storage")]
+    Go -->|"Versioned evidence requests"| Py["Python research and references"]
+    Py -.->|"Optional localhost inference"| Ollama["Ollama"]
+```
+
+Use one bounded subprocess per batch. Pin contracts, inputs, availability
+policies and model/engine versions. Retain Go replay and existing Python
+numerical implementations as references and fallbacks where appropriate.
+Use exact comparisons for cents, share quantities, postings and identifiers.
+Specify numerical tolerances and tie-break rules before implementing kernels.
+Require measured end-to-end performance and correctness gates before changing
+defaults. Keep the project usable offline, with local PostgreSQL and optional
+local inference. Use permitted data and synthetic fixtures without paid
+services or hosted infrastructure. Evaluate C++ work by workload and
+engineering benefit.
+
+## Stage 12 — Stabilize existing release
+
+Follow the [file-level plan](../superpowers/plans/2026-12-14-stage-12-release-stabilization.md).
+Reproduce the existing Release option crash against isolated controls, verify
+the latest bulk PostgreSQL transport with all four benchmark cases, exercise
+Eigen and ASan/UBSan, attempt separate TSan, inventory license evidence, run
+the local model smoke, and strengthen release verification. Preserve raw
+historical benchmark evidence.
+
+**Gate** — Record confirmed cause or bounded unresolved reproduction, regression
+tests where applicable, measured database results or explicit blockers, and a
+release matrix with pass, fail, and blocked outcomes. Resolve or obtain an
+explicit disposition for blockers before advancing.
+
+## Stage 13 — Historical benchmark dataset
+
+Follow the [file-level benchmark plan](../superpowers/plans/2026-12-14-stage-13-historical-benchmarks.md)
+after Stage 12 is verified and reviewed. Use freely available and permitted
+data or authorized user-supplied CSV. Pin sources, rights, dated instrument
+membership, revisions, observations, missingness, corporate actions and
+availability policy. Record actual historical coverage and keep synthetic
+workloads clearly labeled.
+
+| Target workload | Measurement or acceptance evidence |
+| --- | --- |
+| 10 years and 500 unique equity tickers | Report the actual interval, stable instrument count, historical membership coverage and any gaps. |
+| Approximately 1.26 million daily price observations | Report accepted and rejected observations by source and coverage. The estimate assumes about 252 sessions per year for each ticker. |
+| 10,000 SEC filings ingested where permitted and practical | Count unique accessions successfully persisted. Report the separate set of filings actually analyzed by Ollama. |
+| 200 independently labeled financial claims | Pin reference labels, evidence and cutoffs and measure model and lexical results separately. |
+| 1 million Monte Carlo paths | Report a native-library workload with dimensions, seed, runtime, throughput, peak memory and completion status. Preserve existing service limits. |
+| Larger C++ versus NumPy comparisons | Compare equivalent workloads and precision with reproducible settings, including failures and memory limits. |
+| Go historical replay baseline | Record runtime, throughput, peak memory, correctness and staging overhead before migrating replay. |
+
+**Gate** — A reproducible benchmark manifest, documented rights and coverage,
+and measured Go and numerical baselines with raw evidence. Report achieved
+sizes and explain partial workloads. Targets are goals rather than guarantees.
+
+## Stage 14 — Native financial factor engine
+
+Implement pure C++20 rolling returns, momentum, volatility, moving averages,
+factor normalization, ranking and target weights. Define a versioned batch
+contract with explicit observation availability, missing-value semantics,
+stable tie-breaking, units and tolerances. Compare with Go where equivalent
+kernels exist and independent Python computations elsewhere.
+
+**Gate** — Pinned and generated cases demonstrate causal eligibility, stable
+rank order, and numerical parity. Measure serialization and batch overhead.
+
+## Stage 15 — Native strategy execution
+
+Define a deterministic strategy interface over eligible views. Implement
+momentum, equal-weight, mean reversion and supported fundamental factors.
+Shadow comparable Go strategies and use independent fixtures for new ones.
+
+**Gate** — Equivalent rules produce equivalent signals and targets within
+documented tolerances and with the same deterministic tie order. New rules
+pass analytical fixtures. Keep Go as the default until parity and end-to-end
+performance gates are met.
+
+## Stage 16 — Native historical replay
+
+Replay deterministic event order, simulated time, causal observations,
+corporate actions and native strategy invocation. Retain Go as fallback and
+differential oracle. Use identical snapshots and availability policies.
+
+**Gate** — Golden and generated differential tests compare events, decisions,
+fills, holdings and reports. Moving future observations cannot affect an
+earlier decision. Monetary and quantity states match exactly where compared.
+
+## Stage 17 — Native execution simulation
+
+Move proposed fill computation, slippage, liquidity and modeled execution
+costs into C++. Return typed proposals with versioned exact monetary and
+quantity representations. Go validates proposals and owns atomic journal
+posting, reversals and reconciliation.
+
+**Gate** — Compare no-fill, partial fill, cash-limit, split, fee and rounding
+cases. Require exact accounting parity and reject invalid proposals without
+changing the journal.
+
+## Stage 18 — Parallel strategy evaluation
+
+Run independent backtests, walk-forward folds and parameter combinations
+concurrently. Reuse bounded native thread budgets and deterministic random
+streams. Coordinate Go workers with native threads.
+
+**Gate** — Results remain stable across supported worker counts. Publish
+end-to-end throughput, peak memory and subprocess overhead, with a serial
+baseline and workload sizes.
+
+## Stage 19 — Native portfolio optimization
+
+Implement a constrained C++ solver after comparing open-source solvers and
+numerical algorithms. Retain Python and SciPy as independent references.
+Cover constraints, turnover, convergence and infeasibility.
+
+**Gate** — Verify feasibility and objective values on analytical and
+reference fixtures and document convergence, failures and scaling.
+
+## Stage 20 — Advanced derivatives
+
+Extend existing European pricing with analytical and numerical Greeks,
+implied volatility, convergence tests, and justified additional pricing
+models. Define domains, bounds and numerical behavior at edge cases.
+
+**Gate** — Compare analytical, finite-difference, tree and Monte Carlo
+results where applicable. Verify implied-volatility round trips and
+out-of-domain errors.
+
+## Stage 21 — CPU and memory optimization
+
+Profile before selecting contiguous layouts, SIMD, preallocation, batch
+execution or scratch-buffer improvements. Retain portable scalar paths.
+
+**Gate** — Verify parity on supported architectures and record baseline and
+candidate timings and memory, including neutral or negative results.
+
+## Stage 22 — Limit order book simulation
+
+Implement an isolated C++ matching engine for synthetic events. Support
+price-time priority, limit and market orders, cancellation and partial fills.
+
+**Gate** — Demonstrate deterministic replay, quantity conservation and no
+crossed resting book after matching. Publish synthetic event throughput and
+latency with workload details. Keep results scoped to simulation.
+
+## Stage 23 — Integration and release
+
+Run numerical, differential, integration, race, sanitizer, recovery and
+end-to-end checks. Verify a clean offline demo and preserve API and CLI
+behavior unless a documented versioned change is needed. Reconcile architecture,
+README, source rights and benchmark documentation with the shipped system.
+
+**Gate** — Publish a verified release matrix, measured benchmark evidence
+and scoped limitations for the actual supported system. Ask for explicit
+approval before commits or push.
+
 ## README contract — concise, useful, honest
 
-Keep roughly 60–100 lines where practical. Header: `# QuantForge`, one paragraph describing backend-first financial research and computation. Include one readable system architecture diagram (Mermaid in README or `docs/architecture/system.svg`, generated from editable source). Group Go API/worker, data ingestion + PostgreSQL, ledger/replay, C++ engine, Python local AI, artifact store and thin client. Label HTTP, SQL, asynchronous jobs and subprocess boundary; avoid spaghetti arrows, decorative badges and imaginary services. Prefer a light neutral background and readable subsystem colors similar to the supplied example. Keep detailed sequences, schema, failure handling and ADRs under docs; link them. Label diagram proposed until implemented; distinguish implemented vs planned features. Add 4–6 feature bullets, stack, verified quickstart (offline, no API keys), actual test/benchmark commands, link to measured benchmarks, data/licensing and educational limitations. Do not claim performance before measuring or list unused technologies. No AI attribution. Update diagram when implementation changes. Do not commit generated large datasets/models or secrets.
+Keep roughly 60–100 lines where practical. Header: `# QuantForge`, one paragraph describing backend-first financial research and computation. Include one readable system architecture diagram (Mermaid in README or `docs/architecture/system.svg`, generated from editable source). Group Go API/worker, data ingestion + PostgreSQL, ledger/replay, C++ engine, Python local AI, artifact store and thin client. Label HTTP, SQL, asynchronous jobs and subprocess boundary; avoid spaghetti arrows, decorative badges and imaginary services. Prefer a light neutral background and readable subsystem colors similar to the supplied example. Keep detailed sequences, schema, failure handling and ADRs under docs; link them. Keep the visible README diagram and features focused on the implemented C++ computation plane, Go control plane, Python research and persistent financial infrastructure. Put planned changes and progress in docs. Add 4–6 feature bullets, stack, verified quickstart (offline, no API keys), actual test/benchmark commands, link to measured benchmarks, data/licensing and educational limitations. Do not claim performance before measuring or list unused technologies. No AI attribution. Update diagram when implementation changes. Do not commit generated large datasets/models or secrets.
 
 Suggested documentation files: `docs/architecture.md`, `docs/architecture/system.mmd` or `.dot` + `.svg`, `docs/architecture/job-lifecycle.mmd`, `docs/architecture/evidence-to-risk.mmd`, `docs/financial-models.md`, `docs/data-sources.md`, `docs/benchmarks.md`, `docs/adr/`, `docs/progress.md`.
 
@@ -218,6 +398,6 @@ Suggested documentation files: `docs/architecture.md`, `docs/architecture/system
 - Random123: https://github.com/DEShawResearch/random123
 - Original RiskLab Engineering Roadmap (provided by user), especially data provenance, numerical validation, historical replay and benchmark acceptance criteria.
 
-## First response expected from Codex
+## Original kickoff record
 
-Report verified repository path, remote, branch, working tree, installed skills, tools/hardware, free dependency choices, proposed Stage 0 file plan, acceptance tests, risks and alternatives. Do not implement yet. Wait for explicit Stage 0 approval. At each later gate provide files changed, test results, benchmark results if applicable, limitations, deviations from plan and next-stage proposal. Ask before any commit or push.
+The original kickoff required a repository and toolchain inventory and Stage 0 plan before implementation. The current checkpoint is the Stage 12 plan. At each later gate provide files changed, test results, benchmark results if applicable, limitations, deviations from plan and next-stage proposal. Ask before any commit or push.

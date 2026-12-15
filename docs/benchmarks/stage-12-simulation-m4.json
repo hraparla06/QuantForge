@@ -1,0 +1,140 @@
+{
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "logical_cpus": 10,
+  "seed": 42,
+  "workload": {
+    "assets": 10,
+    "paths": 10000,
+    "steps": 30
+  },
+  "repeats": 3,
+  "modes": {
+    "cpp_serial_rolling": {
+      "median_seconds": 0.068015083,
+      "time_sample_variance_s2": 4.013934351296315e-06,
+      "paths_per_second": 147026.21181834035,
+      "peak_rss_bytes": 1671168,
+      "trials": [
+        {
+          "seconds": 0.069949083,
+          "peak_rss_bytes": 1671168,
+          "workers": 1,
+          "rng": "philox4x32-10-box-muller-v1",
+          "mean_terminal_wealth": 1.0080938444868544,
+          "variance": 0.0015664488439036883,
+          "mean_max_drawdown": 0.03731820188676313,
+          "var": 0.055915411128910186,
+          "es": 0.07117689233261745
+        },
+        {
+          "seconds": 0.068015083,
+          "peak_rss_bytes": 1671168,
+          "workers": 1,
+          "rng": "philox4x32-10-box-muller-v1",
+          "mean_terminal_wealth": 1.0080938444868544,
+          "variance": 0.0015664488439036883,
+          "mean_max_drawdown": 0.03731820188676313,
+          "var": 0.055915411128910186,
+          "es": 0.07117689233261745
+        },
+        {
+          "seconds": 0.065942916,
+          "peak_rss_bytes": 1671168,
+          "workers": 1,
+          "rng": "philox4x32-10-box-muller-v1",
+          "mean_terminal_wealth": 1.0080938444868544,
+          "variance": 0.0015664488439036883,
+          "mean_max_drawdown": 0.03731820188676313,
+          "var": 0.055915411128910186,
+          "es": 0.07117689233261745
+        }
+      ],
+      "speedup_vs_serial_rolling": 1.0
+    },
+    "cpp_parallel_rolling": {
+      "median_seconds": 0.018163209,
+      "time_sample_variance_s2": 1.2623582938899928e-07,
+      "paths_per_second": 550563.5044996729,
+      "peak_rss_bytes": 1671168,
+      "trials": [
+        {
+          "seconds": 0.017653042,
+          "peak_rss_bytes": 1671168,
+          "workers": 4,
+          "rng": "philox4x32-10-box-muller-v1",
+          "mean_terminal_wealth": 1.0080938444868544,
+          "variance": 0.0015664488439036883,
+          "mean_max_drawdown": 0.03731820188676313,
+          "var": 0.055915411128910186,
+          "es": 0.07117689233261745
+        },
+        {
+          "seconds": 0.0183365,
+          "peak_rss_bytes": 1671168,
+          "workers": 4,
+          "rng": "philox4x32-10-box-muller-v1",
+          "mean_terminal_wealth": 1.0080938444868544,
+          "variance": 0.0015664488439036883,
+          "mean_max_drawdown": 0.03731820188676313,
+          "var": 0.055915411128910186,
+          "es": 0.07117689233261745
+        },
+        {
+          "seconds": 0.018163209,
+          "peak_rss_bytes": 1671168,
+          "workers": 4,
+          "rng": "philox4x32-10-box-muller-v1",
+          "mean_terminal_wealth": 1.0080938444868544,
+          "variance": 0.0015664488439036883,
+          "mean_max_drawdown": 0.03731820188676313,
+          "var": 0.055915411128910186,
+          "es": 0.07117689233261745
+        }
+      ],
+      "speedup_vs_serial_rolling": 3.744662245531613
+    },
+    "cpp_serial_allocated": {
+      "median_seconds": 0.0784825,
+      "time_sample_variance_s2": 1.6782598872130046e-06,
+      "paths_per_second": 127416.94008218394,
+      "peak_rss_bytes": 1720320,
+      "trials": [
+        {
+          "seconds": 0.080581917,
+          "peak_rss_bytes": 1720320,
+          "workers": 1,
+          "rng": "philox4x32-10-box-muller-v1",
+          "mean_terminal_wealth": 1.0080938444868544,
+          "variance": 0.0015664488439036883,
+          "mean_max_drawdown": 0.03731820188676313,
+          "var": 0.055915411128910186,
+          "es": 0.07117689233261745
+        },
+        {
+          "seconds": 0.0784825,
+          "peak_rss_bytes": 1720320,
+          "workers": 1,
+          "rng": "philox4x32-10-box-muller-v1",
+          "mean_terminal_wealth": 1.0080938444868544,
+          "variance": 0.0015664488439036883,
+          "mean_max_drawdown": 0.03731820188676313,
+          "var": 0.055915411128910186,
+          "es": 0.07117689233261745
+        },
+        {
+          "seconds": 0.07821725,
+          "peak_rss_bytes": 1720320,
+          "workers": 1,
+          "rng": "philox4x32-10-box-muller-v1",
+          "mean_terminal_wealth": 1.0080938444868544,
+          "variance": 0.0015664488439036883,
+          "mean_max_drawdown": 0.03731820188676313,
+          "var": 0.055915411128910186,
+          "es": 0.07117689233261745
+        }
+      ],
+      "speedup_vs_serial_rolling": 0.8666273755295767
+    }
+  }
+}

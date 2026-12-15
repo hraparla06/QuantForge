@@ -261,3 +261,88 @@ Ollama connection.
 validation for both benchmark sizes. `make benchmark-market` reached the
 Docker startup step and was blocked by the sandbox socket permissions.
 No database timing or throughput was measured in this run.
+
+## Stage 12 release stabilization
+
+### Incremental Release crash
+
+The existing arm64 Release binary reproduced exit 139 on the options
+fixture and `make benchmark-quant` failed before the fix. Its library
+dependency resolved to simdjson 5.4.1 (`libsimdjson.39`). A fresh Apple
+Clang Release with the same fixture and current package passed. Swapping
+only the existing `options_cli.cpp.o` into that fresh link reproduced
+a signal. Independently compiling only that object with 4.2.4 headers
+and linking it into the 5.4.1 build also produced a signal. Full matched
+4.2.4 and 5.4.1 builds both produced the option report. LLDB could not
+launch the suspect under the sandbox, so there is no debugger stack.
+
+The failure mechanism is a stale CLI object crossing simdjson's
+header/library ABI boundary after package resolution changed. The
+original object's include path used Homebrew's stable include location.
+CMake now records the resolved simdjson version and imported library in
+the CLI compile flags. The incremental Release target rebuilt and passed.
+A repeat with unchanged resolution passed without recompiling the native
+CLI. An existing-build package switch from 4.2.4 to 5.4.1 also passed.
+Numerical implementations did not need edits.
+
+### Verification matrix
+
+| Check | Result |
+| --- | --- |
+| `make check test test-dashboard eval-research QF_NATIVE_DB=1` | Passed with the fix in the working checkout and a fresh tracked-source extraction with only the CMake fix applied. Go unit and race suites, five native checks, 28 Python tests, generated dashboard handler, and five offline evaluation cases passed. The offline corpus recorded zero false positives. |
+| Incremental `make benchmark-quant` | Failed before the fix. Passed after rebuilding, then passed on a no-op native rebuild. |
+| C++ simulation benchmark | Passed three trials per C++ mode at 10 assets, 10,000 paths and 30 steps. [Results](benchmarks.md#release-stabilization-rerun). |
+| Scalar Release + optimized ASan/UBSan | Five native tests passed in each build. The Release option fixture also produced valid JSON under optimized ASan/UBSan with Homebrew LLVM 23.1.7. |
+| TSan | Homebrew LLVM 23.1.7 probe launched successfully. `engine_simulation` and `engine_parallel` passed in a separate TSan build. |
+| Eigen | Forced-Eigen configuration failed because no Eigen3 package was installed. No Eigen results were inferred from scalar tests. |
+| `make benchmark-market`, `make test-integration`, `make test-recovery`, `make test-database-outage` | Docker socket access was denied before container creation. The staged 1,000-row transport remains unverified on real PostgreSQL. Previous Mac integration and failure-drill evidence stands. |
+| `make demo` and live browser check | Loopback bind was denied. The in-process dashboard smoke passed. |
+| `make test-ollama` | The local Ollama connection was denied. The negative smoke returned a failing status for lexical fallback. Genuine generation remains unverified. |
+| Dependency review | [Inventory](dependency-inventory.md) records dependency sources and open artifact-license checks. A project license remains an owner decision. |
+
+The tracked benchmark evidence was preserved. Standard Make benchmark
+targets refreshed the ignored scratch reports in `build/`. New tracked
+snapshots distinguish these reruns from the original results.
+
+Stage 12 has an incremental build fix and verified local checks. The
+Docker, Eigen and live-model gates remain open pending an environment
+that can exercise them or an explicit disposition. Stage 13 planning
+is recorded separately and implementation has not started.
+
+### Mac follow-up handoff
+
+Rechecked this workspace after approval. Docker socket and Ollama loopback
+remain inaccessible, and Homebrew reports no installed Eigen package.
+`make check QF_NATIVE_DB=1`, all five native CTest cases and the generated
+dashboard handler test passed again. The four [Mac command blocks](release-checks.md#stage-12-checks-from-a-mac-terminal)
+passed Bash syntax validation. Actual Mac browser and service results are
+pending. The published Ollama model license and current Eigen formula
+notices are linked in the inventory. The installed model artifact, image
+notices and exact CI-action revision license files remain open where
+unavailable.
+
+### Mac verification results
+
+The supplied Mac transcript records exit 0 for `test-integration`,
+`test-recovery`, `test-database-outage` and `benchmark-market`. The replacement
+worker reclaimed the expired lease on attempt two. PostgreSQL restart restored
+readiness and the original verified result. Docker Compose printed cleanup
+warnings and removed the test networks.
+
+The isolated Release build with Eigen 3.4.1 selected Eigen covariance and
+passed all five CTest cases and four Python risk CLI tests. The Ollama
+transcript ends during the model download. Live generation, installed model
+license output and the browser live job check remain pending.
+
+The follow-up Mac transcript confirms real Ollama generation through the
+strict smoke for `qwen2.5:1.5b` at digest
+`65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b`.
+Elapsed time was 6.791 s, with zero verified events and one abstention
+on the synthetic fixture. The installed model displayed Apache License
+2.0. The dashboard transcript reaches the Release build and does not
+record cancellation or successful completion of a live job.
+
+The Mac browser screenshots confirm that the Portfolio fixture rendered
+and a live submission of `one-asset.json` reached `succeeded`, displaying
+VaR 5.89% and ES 7.82%. The user confirmed that the first job displayed
+`cancelled` before the worker started. Both live dashboard checks passed.

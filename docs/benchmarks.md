@@ -166,3 +166,41 @@ second and 60.1 ms per as-of read. The 1,000-row import hit the client
 deadline during both the import case and as-of setup. The Docker adapter
 now stages SQL larger than 128 KiB in a temporary file before running psql.
 The 1,000-row cases need a rerun to verify the change against Docker.
+
+## Release stabilization rerun
+
+On macOS arm64 (Apple M4, Apple Clang 15 Release, simdjson 5.4.1,
+scalar covariance), the repaired incremental build completed five trials
+of each advanced quant fixture.
+
+| Fixture | Median elapsed |
+| --- | ---: |
+| Four-asset constrained allocation | 8.863 ms |
+| Five-year DCF with sensitivity grid | 0.013 ms |
+| Native option pricing, all methods and process launch | 14.186 ms |
+
+[Raw rerun](benchmarks/stage-12-advanced-quant-m4.json). This is a separate
+fixture run. The older timing results above remain the original baseline.
+No updated market throughput or query timing was collected because Docker
+socket access was denied before PostgreSQL startup.
+
+A separate C++-only smoke used 10 assets, 10,000 paths, 30 steps, seed 42
+and three trials per mode. Serial rolling took 68.015 ms median and
+four-worker rolling took 18.163 ms (550,564 paths/s, 1.59 MiB peak RSS).
+The four-worker run was **3.74× faster than serial C++ rolling** in this
+rerun. The allocating serial comparator took 78.483 ms median. The earlier
+**1.67×** result compares the previous four-worker C++ median (19.5 ms)
+with the previous NumPy median (32.6 ms) on the 10-asset workload.
+[Raw C++ smoke](benchmarks/stage-12-simulation-m4.json). NumPy was outside
+this rerun.
+
+### Mac market rerun after bulk SQL staging
+
+All four cases passed on Apple M4, macOS arm64, with disposable Docker
+PostgreSQL and five operations per case. The first run and its timeout
+remain recorded above.
+
+| Rows | Import time/op | Import throughput | Observed as-of time/op |
+| ---: | ---: | ---: | ---: |
+| 100 | 58.642 ms | 1,705 rows/s | 51.332 ms |
+| 1,000 | 172.847 ms | 5,785 rows/s | 114.941 ms |

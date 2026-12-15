@@ -1,0 +1,203 @@
+{
+  "allocation": {
+    "median_ms": 8.863291004672647,
+    "runs_ms": [
+      8.932500029914081,
+      9.185958071611822,
+      8.863291004672647,
+      8.689999929629266,
+      8.765041013248265
+    ],
+    "result": {
+      "version": 1,
+      "algorithm": "sector-proximal-gradient-v1",
+      "iterations": 50,
+      "stationarity_residual": 7.705484872388978e-11,
+      "covariance_max_adjustment": 6.938893903907228e-18,
+      "optimal": {
+        "weights": [
+          0.3058295173235541,
+          0.2619760474194036,
+          0.25,
+          0.18219443525704182
+        ],
+        "expected_return": 0.08131516375685449,
+        "variance": 0.012827271913113307,
+        "gross_turnover": 0.13561112948591592,
+        "objective": -0.054982564283198296,
+        "feasible": true
+      },
+      "equal_weight": {
+        "weights": [
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ],
+        "expected_return": 0.07625,
+        "variance": 0.010875,
+        "gross_turnover": 0.0,
+        "objective": -0.0545,
+        "feasible": true
+      },
+      "current": {
+        "weights": [
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ],
+        "expected_return": 0.07625,
+        "variance": 0.010875,
+        "gross_turnover": 0.0,
+        "objective": -0.0545,
+        "feasible": true
+      }
+    }
+  },
+  "dcf": {
+    "median_ms": 0.01329102087765932,
+    "runs_ms": [
+      0.02945901360362768,
+      0.01566589344292879,
+      0.01329102087765932,
+      0.011375057511031628,
+      0.011167023330926895
+    ],
+    "result": {
+      "version": 1,
+      "model": "free-cash-flow-to-firm-v1",
+      "forecast": [
+        {
+          "year": 1,
+          "revenue": 1080.0,
+          "fcf": 162.0
+        },
+        {
+          "year": 2,
+          "revenue": 1155.6000000000001,
+          "fcf": 184.89600000000002
+        },
+        {
+          "year": 3,
+          "revenue": 1224.9360000000001,
+          "fcf": 208.23912000000004
+        },
+        {
+          "year": 4,
+          "revenue": 1286.1828000000003,
+          "fcf": 231.51290400000005
+        },
+        {
+          "year": 5,
+          "revenue": 1337.6301120000003,
+          "fcf": 240.77342016000003
+        }
+      ],
+      "enterprise_value": 2807.3453758623036,
+      "pv_terminal": 2043.1851249107417,
+      "equity_value": 2607.3453758623036,
+      "equity_per_share": 26.073453758623035,
+      "sensitivity": [
+        {
+          "discount_rate": 0.09,
+          "cells": [
+            {
+              "terminal_growth": 0.02,
+              "equity_per_share": 28.65769232003525
+            },
+            {
+              "terminal_growth": 0.025,
+              "equity_per_share": 30.532087495812576
+            },
+            {
+              "terminal_growth": 0.03,
+              "equity_per_share": 32.71888186755281
+            }
+          ]
+        },
+        {
+          "discount_rate": 0.1,
+          "cells": [
+            {
+              "terminal_growth": 0.02,
+              "equity_per_share": 24.70302471142681
+            },
+            {
+              "terminal_growth": 0.025,
+              "equity_per_share": 26.073453758623035
+            },
+            {
+              "terminal_growth": 0.03,
+              "equity_per_share": 27.63965838399016
+            }
+          ]
+        },
+        {
+          "discount_rate": 0.11,
+          "cells": [
+            {
+              "terminal_growth": 0.02,
+              "equity_per_share": 21.630558313826825
+            },
+            {
+              "terminal_growth": 0.025,
+              "equity_per_share": 22.667191709972048
+            },
+            {
+              "terminal_growth": 0.03,
+              "equity_per_share": 23.833404280635435
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "option_all_methods": {
+    "median_ms": 14.18591698165983,
+    "runs_ms": [
+      15.229000011458993,
+      14.336291933432221,
+      14.18591698165983,
+      13.908833963796496,
+      13.783458969555795
+    ],
+    "result": {
+      "version": 1,
+      "model": "european-gbm-v1",
+      "rng": "philox4x32-10-box-muller-v1",
+      "black_scholes": 10.450583572185554,
+      "crr": 10.448630960576951,
+      "plain": {
+        "price": 10.382066206624765,
+        "standard_error": 0.04619316894136658,
+        "confidence_low": 10.291529259167913,
+        "confidence_high": 10.472603154081618,
+        "exact": false,
+        "payoffs": 100000,
+        "independent_samples": 100000,
+        "pilot_payoffs": 0
+      },
+      "antithetic": {
+        "price": 10.398049242845513,
+        "standard_error": 0.03271961133880761,
+        "confidence_low": 10.3339199830333,
+        "confidence_high": 10.462178502657725,
+        "exact": false,
+        "payoffs": 100000,
+        "independent_samples": 50000,
+        "pilot_payoffs": 0
+      },
+      "control": {
+        "price": 10.419855997244603,
+        "standard_error": 0.018916302662362276,
+        "confidence_low": 10.382780725305714,
+        "confidence_high": 10.456931269183492,
+        "exact": false,
+        "payoffs": 100000,
+        "independent_samples": 87500,
+        "pilot_payoffs": 12500
+      }
+    }
+  }
+}

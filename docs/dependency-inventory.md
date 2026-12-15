@@ -1,0 +1,20 @@
+# Dependency and distribution inventory
+
+This inventory covers the repository's declared dependencies and development
+tools. A source license and the distribution terms for a packaged artifact
+can differ. Review package-level notices before distributing a binary, image,
+toolchain or model. QuantForge currently has no top-level project license.
+Selecting one is an owner decision.
+
+| Component | Version or role | License evidence and open checks |
+| --- | --- | --- |
+| simdjson | Required 3.6+. Resolved 5.4.1 locally. The 4.2.4 installation was used as a diagnostic control. | The installed 5.4.1 package supplies Apache-2.0 and MIT texts in `LICENSE` and `LICENSE-MIT`. [Upstream license](https://github.com/simdjson/simdjson/blob/master/LICENSE) |
+| Eigen | Optional 3.4+ numerical backend. Required by the configured Linux CI numerical checks. | Homebrew’s versioned Eigen 3 formula supplies 3.4.1 and lists MPL-2.0, Apache-2.0, BSD-3-Clause, Minpack and LGPL-2.1-only. Review the notices for the actual headers used if distributing a binary. [Homebrew formula](https://formulae.brew.sh/formula/eigen@3) [Upstream license](https://gitlab.com/libeigen/eigen/-/blob/3.4.0/COPYING.MPL2) |
+| Go | 1.27.4 from `backend/go.mod`. Standard-library backend with no declared third-party Go modules. | BSD-style Go license. [Upstream license](https://github.com/golang/go/blob/master/LICENSE) |
+| Python | 3.14.7 in CI. Offline worker and test requirements use the standard library. | Python Software Foundation license and historical notices. [Upstream license](https://docs.python.org/3/license.html) |
+| PostgreSQL and `psql` | PostgreSQL 17. The Compose reference is `postgres:17.9-bookworm`. | PostgreSQL License for the database and client. The Debian image carries additional package notices. The image digest and image-wide notices were not inspected in this pass. [Database license](https://www.postgresql.org/about/licence/) · [Image packaging](https://github.com/docker-library/postgres) |
+| Build and host tooling | CMake 3.25+, C++20 compiler/standard library, Make, Bash, curl and Docker Compose or native PostgreSQL. | Local development tools. The installed CMake distribution includes `share/doc/cmake/LICENSE.rst`. Review compiler/runtime and host-tool distribution terms if distributing an installer. Docker Desktop is optional. |
+| CI actions | Checkout, setup-go and setup-python, each pinned to a SHA in `.github/workflows/ci.yml`. | Upstream project license references below. This release check could not retrieve the pinned revision license URLs. Exact revision and bundled notices remain unverified. [Checkout](https://github.com/actions/checkout/blob/main/LICENSE) · [Setup Go](https://github.com/actions/setup-go/blob/main/LICENSE) · [Setup Python](https://github.com/actions/setup-python/blob/main/LICENSE) |
+| Ollama and Qwen | Optional local runner. The worker accepts `qwen2.5:1.5b` with a full installed digest. | Review runner terms and the model artifact separately. The published Ollama tag `qwen2.5:1.5b` links an Apache-2.0 license blob. The upstream Qwen2.5-1.5B-Instruct license agrees. [Ollama package](https://ollama.com/library/qwen2.5:1.5b) Local artifact identity and notices were not confirmed because the service was unreachable here. [Ollama license](https://github.com/ollama/ollama/blob/main/LICENSE) · [Upstream model license](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/blob/main/LICENSE) |
+| NumPy and SciPy | Optional independent benchmark and optimizer comparison tools. Historical NumPy comparison used 1.26.4. | Review notices for the installed wheels and any BLAS dependencies when reproducing or distributing the comparison environment. [NumPy license](https://github.com/numpy/numpy/blob/main/LICENSE.txt) · [SciPy license](https://github.com/scipy/scipy/blob/main/LICENSE.txt) |
+| Market and research data | Tracked synthetic fixtures. Optional user data and permitted SEC or issuer material. | Track rights and source details per artifact. A publicly accessible record does not establish redistribution permission. [Data source policy](data-sources.md) |
