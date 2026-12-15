@@ -35,6 +35,11 @@ endif()
 
 add_executable(quantforge-engine src/main.cpp src/risk_cli.cpp src/simulation_cli.cpp src/options_cli.cpp)
 target_link_libraries(quantforge-engine PRIVATE quantforge-risk simdjson::simdjson)
+# An in-place package upgrade can change the ABI without changing the include
+# path. Track the resolved package in compile flags as well as the link line.
+target_compile_definitions(quantforge-engine PRIVATE
+    "QF_SIMDJSON_PACKAGE_VERSION=\"${simdjson_VERSION}\""
+    "QF_SIMDJSON_LIBRARY=\"$<TARGET_FILE:simdjson::simdjson>\"")
 set_target_properties(quantforge-engine PROPERTIES CXX_EXTENSIONS OFF)
 
 find_package(Threads REQUIRED)
