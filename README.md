@@ -1,8 +1,8 @@
 # QuantForge
 
-QuantForge is a local workbench for portfolio risk, historical backtesting, and financial research. Run a Monte Carlo simulation, replay a paper portfolio from its journal, or trace a filing through to a stress report.
+QuantForge is a local workbench for quantitative researchers and developers evaluating paper portfolios. It estimates potential losses, replays trading decisions against historical inputs, and turns evidence from filings into stress scenarios you can compare against a baseline. The browser dashboard displays risk, backtest, research, and stress reports.
 
-[Quick start](#quick-start) · [Workflows](#workflows) · [Architecture](#system-architecture) · [Tests and benchmarks](#tests-and-benchmarks) · [Docs](#documentation)
+[Quick start](#quick-start) · [Workflows](#workflows) · [Engineering](#engineering) · [Architecture](#system-architecture) · [Tests and benchmarks](#tests-and-benchmarks)
 
 ## Quick start
 
@@ -29,6 +29,15 @@ For live job submission and cancellation, use Docker Compose or [native PostgreS
 | Quantitative models | `make demo-quant` | Sector-constrained allocation, DCF sensitivity, and European option pricing |
 
 Build the CLI with `make qfctl` for imports, job control, backtests, research, and replay.
+
+## Engineering
+
+| Design | What it protects |
+| --- | --- |
+| Bounded C++20 simulation with deterministic random streams | Repeatable risk runs and configurable CPU use |
+| PostgreSQL job leases and fenced result publication | A replacement worker can reclaim an expired job. A stale worker cannot publish a result after losing its lease. |
+| Double-entry ledger with integer-cent accounting | Exact cash postings, traceable cost basis, and reconciliation |
+| Availability-aware replay and verified filing citations | Strategies see observations available at decision time. Stress reports link back to the evidence used. |
 
 ## System architecture
 
@@ -112,7 +121,7 @@ sequenceDiagram
 
 ## Tests and benchmarks
 
-See the [benchmark results and methodology](docs/benchmarks.md).
+On an Apple M4, a four-worker C++ Monte Carlo run simulated **10,000 paths across 10 assets and 30 steps in 18.2 ms median**, a **3.74× speedup over serial C++**. A separate earlier run on the same workload size measured **1.67× over NumPy**. [Benchmark results and methodology](docs/benchmarks.md)
 
 | Command | What it checks |
 | --- | --- |
@@ -127,7 +136,7 @@ QuantForge is for research and paper portfolios. The baseline assumes long-only 
 
 | Area | Details |
 | --- | --- |
-| Design and roadmap | [Architecture](docs/architecture.md) · [Decisions](docs/adr/) · [Master plan](docs/plans/master-plan.md) |
+| System design | [Architecture](docs/architecture.md) · [Design decisions](docs/adr/) |
 | Runtime | [Job API, leases, artifacts, and recovery](docs/job-runtime.md) |
 | Data and accounting | [Point-in-time ingestion](docs/market-data.md) · [Ledger and reconciliation](docs/accounting.md) · [Historical replay](docs/backtesting.md) |
 | Research and risk | [Evidence and thesis](docs/research.md) · [Scenarios and watchlist](docs/scenarios.md) · [Risk models](docs/financial-models.md) |
