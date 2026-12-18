@@ -38,6 +38,10 @@ QuantForge retrieves filing evidence available as of the research date. An optio
 
 An analyst can use the thesis to confirm a bounded stress scenario. The C++20 engine then runs the baseline and stressed portfolio simulations with the same seed and reports how value at risk and expected shortfall change. Run `make demo-research` and `make demo-scenario` to see the workflow with offline fixtures. See the [research guide](docs/research.md#optional-ollama) to enable local inference.
 
+## Watchlist alerts
+
+Subscribe to issuers to receive new company news and financial facts in QuantForge’s local research inbox. Review an event to decide whether it warrants a thesis update or a portfolio stress test. Sending watchlist alerts to your phone by SMS would require a separate notification integration. See the [watchlist setup guide](docs/scenarios.md#opt-in-market-watchlist).
+
 ## Engineering
 
 | Design | What it protects |
