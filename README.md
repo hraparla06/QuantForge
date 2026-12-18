@@ -1,6 +1,6 @@
 # QuantForge
 
-QuantForge is a local quantitative finance engine with AI-assisted filing research for evaluating paper portfolios. Use it to measure downside risk, replay a strategy using the data available at each decision, and test how a portfolio responds to a stress scenario drawn from company filings. The browser dashboard brings the resulting risk, backtest, research, and stress reports together.
+QuantForge is a local quantitative finance engine with AI-assisted filing research for evaluating paper portfolios. Use it to measure downside risk, replay a strategy using the data available at each decision, and test how a portfolio responds to a stress scenario drawn from company filings. The browser dashboard brings the resulting risk, backtest, research, and stress reports together. You can opt into watchlist alerts in the research inbox and connect an external SMS integration to receive them on your phone.
 
 The **C++20 engine** runs parallel simulations and option pricing. **Go and PostgreSQL** handle durable jobs, point-in-time market data, and double-entry accounting. **Python** verifies filing evidence and supports portfolio allocation and valuation.
 
