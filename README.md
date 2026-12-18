@@ -1,10 +1,10 @@
 # QuantForge
 
-QuantForge is a local quantitative finance engine for evaluating paper portfolios. Use it to measure downside risk, replay a strategy using the data available at each decision, and test how a portfolio responds to a stress scenario drawn from company filings. The browser dashboard brings the resulting risk, backtest, research, and stress reports together.
+QuantForge is a local quantitative finance engine with AI-assisted filing research for evaluating paper portfolios. Use it to measure downside risk, replay a strategy using the data available at each decision, and test how a portfolio responds to a stress scenario drawn from company filings. The browser dashboard brings the resulting risk, backtest, research, and stress reports together.
 
 The **C++20 engine** runs parallel simulations and option pricing. **Go and PostgreSQL** handle durable jobs, point-in-time market data, and double-entry accounting. **Python** verifies filing evidence and supports portfolio allocation and valuation.
 
-[Quick start](#quick-start) · [Workflows](#workflows) · [Engineering](#engineering) · [Architecture](#system-architecture) · [Tests and benchmarks](#tests-and-benchmarks)
+[Quick start](#quick-start) · [Workflows](#workflows) · [AI-assisted research](#ai-assisted-research) · [Engineering](#engineering) · [Architecture](#system-architecture) · [Tests and benchmarks](#tests-and-benchmarks)
 
 ## Quick start
 
@@ -26,11 +26,17 @@ For live job submission and cancellation, use Docker Compose or [native PostgreS
 | Portfolio risk | `make demo-risk` | Historical VaR and expected shortfall, correlated Monte Carlo, and block bootstrap |
 | Paper accounting | `make demo-ledger` | Double-entry postings, exact USD cents, cost basis, and reconciliation |
 | Historical replay | `make demo-backtest` | Point-in-time inputs, opening fills, transaction costs, and walk-forward evaluation |
-| Filing research | `make demo-research` | Verified citations and a versioned thesis |
+| Filing research | `make demo-research` | Optional local AI extraction, verified citations, and a versioned thesis |
 | Stress testing | `make demo-scenario` | An analyst-confirmed stress compared against a baseline with the same seed |
 | Quantitative models | `make demo-quant` | Sector-constrained allocation, DCF sensitivity, and European option pricing |
 
 Build the CLI with `make qfctl` for imports, job control, backtests, research, and replay.
+
+## AI-assisted research
+
+QuantForge retrieves filing evidence available as of the research date. An optional local language model running through Ollama proposes facts and citations. The Python research pipeline checks the cited text, values, units, and dates before adding a fact to a versioned thesis. It can abstain when evidence is missing or conflicting, and it falls back to lexical extraction if local inference is unavailable or its response is invalid.
+
+An analyst can use the thesis to confirm a bounded stress scenario. The C++20 engine then runs the baseline and stressed portfolio simulations with the same seed and reports how value at risk and expected shortfall change. Run `make demo-research` and `make demo-scenario` to see the workflow with offline fixtures. See the [research guide](docs/research.md#optional-ollama) to enable local inference.
 
 ## Engineering
 
