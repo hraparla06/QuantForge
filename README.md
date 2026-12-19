@@ -1,10 +1,10 @@
 # QuantForge
 
-QuantForge is a local quantitative finance engine with AI-assisted filing research for evaluating paper portfolios. Use it to measure downside risk, replay a strategy using the data available at each decision, and test how a portfolio responds to a stress scenario drawn from company filings. The browser dashboard brings the resulting risk, backtest, research, and stress reports together. You can opt into watchlist alerts in the research inbox and connect an external SMS integration to receive them on your phone.
+QuantForge is a local-first financial research and paper trading platform for stocks and crypto. It streams public crypto market data, simulates spot orders, monitors on-chain wallet activity, and measures risk across mixed portfolios. AI-assisted research links findings to filings, market data, and supported on-chain evidence. The browser dashboard brings together market activity, portfolio reports, backtests, and opt-in watchlist alerts, with phone delivery through a configured SMS provider.
 
-The **C++20 engine** runs parallel simulations and option pricing. **Go and PostgreSQL** handle durable jobs, point-in-time market data, and double-entry accounting. **Python** verifies filing evidence and supports portfolio allocation and valuation.
+The **C++20 engine** runs deterministic simulations, order matching, and pricing. **Go and PostgreSQL** handle ingestion, chain indexing, durable jobs, and exact multi-asset accounting. **Python** handles evidence verification, portfolio analytics, and local AI research.
 
-[Quick start](#quick-start) · [Workflows](#workflows) · [AI-assisted research](#ai-assisted-research) · [Engineering](#engineering) · [Architecture](#system-architecture) · [Tests and benchmarks](#tests-and-benchmarks)
+[Quick start](#quick-start) · [Workflows](#workflows) · [AI-assisted research](#ai-assisted-research) · [Engineering](#engineering) · [Architecture](#system-architecture)
 
 ## Quick start
 
@@ -29,6 +29,10 @@ For live job submission and cancellation, use Docker Compose or [native PostgreS
 | Filing research | `make demo-research` | Optional local AI extraction, verified citations, and a versioned thesis |
 | Stress testing | `make demo-scenario` | An analyst-confirmed stress compared against a baseline with the same seed |
 | Quantitative models | `make demo-quant` | Sector-constrained allocation, DCF sensitivity, and European option pricing |
+| Crypto market data | Crypto workspace | Public spot prices, trades, and order books. Reconnect and snapshot recovery keep stale books out of execution. |
+| Paper exchange | Simulated orders | Price-time priority, partial fills, cancellations, fees, and balance reconciliation. |
+| Wallet monitoring | Watch-only wallet activity | Native balances, supported token transfers, Bitcoin UTXOs, confirmations, and finality updates. |
+| Mixed portfolios | Portfolio and research reports | Equity and crypto exposures, historical replay, and paired stress tests with explicit valuation timestamps. |
 
 Build the CLI with `make qfctl` for imports, job control, backtests, research, and replay.
 
@@ -38,9 +42,11 @@ QuantForge retrieves filing evidence available as of the research date. An optio
 
 An analyst can use the thesis to confirm a bounded stress scenario. The C++20 engine then runs the baseline and stressed portfolio simulations with the same seed and reports how value at risk and expected shortfall change. Run `make demo-research` and `make demo-scenario` to see the workflow with offline fixtures. See the [research guide](docs/research.md#optional-ollama) to enable local inference.
 
+Research notebooks preserve thesis revisions and the source references behind findings. For digital assets, evidence includes the venue or network and the observation time or block reference, so later reviews can distinguish confirmed events from provisional activity.
+
 ## Watchlist alerts
 
-Subscribe to issuers to receive new company news and financial facts in QuantForge’s local research inbox. Review an event to decide whether it warrants a thesis update or a portfolio stress test. Sending watchlist alerts to your phone by SMS would require a separate notification integration. See the [watchlist setup guide](docs/scenarios.md#opt-in-market-watchlist).
+Follow issuers, crypto markets, and wallet addresses to receive alerts for company updates, price moves, supported transfers, and confirmation or finality changes. The research inbox is the default. To get texts on your phone, configure an external SMS provider, verify your number, and opt in to SMS delivery. You can set quiet hours and turn delivery off. If a chain reorganization invalidates an alert, QuantForge records a correction.
 
 ## Engineering
 
@@ -53,7 +59,9 @@ Subscribe to issuers to receive new company news and financial facts in QuantFor
 
 ## System architecture
 
-Go handles the API, jobs, accounting, and replay. PostgreSQL stores transactional state. The C++20 engine runs risk and pricing calculations. Python handles evidence verification, allocation, and DCF, with optional local inference through Ollama. Go serves the dashboard.
+Go ingests equity data, public spot exchange feeds, and read-only blockchain data. PostgreSQL stores point-in-time market revisions, chain checkpoints, watchlists, job state, and journal entries. The C++20 engine matches simulated orders and calculates risk. Python verifies research evidence and produces reports for the browser dashboard.
+
+Wallet monitoring covers native balances and supported ERC-20 activity on Ethereum, watched scripts and UTXOs on Bitcoin, and accounts and SPL tokens on Solana. Polygon PoS, Arbitrum One, and Base use the same EVM interfaces with network-specific finality rules. Wallet tracking uses public addresses and read-only RPC. All orders and fills are simulated.
 
 ### Entry points, computation, and storage
 
@@ -67,6 +75,10 @@ flowchart TD
     API -->|"Serve generated JSON"| Demo["Offline reports · build/"]
     API -->|"SQL · submit, cancel, inspect"| DB[("PostgreSQL<br/>jobs, revisions, journal, research inbox")]
     Domain -->|"SQL · persist and query"| DB
+    Market["Public spot exchange feeds"] -->|WebSocket| Domain
+    Chains["Blockchain providers"] -->|"Read-only RPC"| Domain
+    Domain -->|"Opt-in delivery"| SMS["External SMS provider"]
+    Domain -->|"Simulated orders"| Native
     DB -->|"Lease, heartbeat, attempt fence"| Worker["Go compute worker<br/>backend/internal/compute"]
     Worker -->|"Bounded subprocess · request JSON"| Native["C++20 engine<br/>risk, simulation, option pricing"]
     Domain -->|"Bounded subprocess · research JSON"| Python["Python evidence worker<br/>retrieval, verification, thesis"]
@@ -131,19 +143,6 @@ sequenceDiagram
     end
 ```
 
-## Tests and benchmarks
-
-On an Apple M4, a four-worker C++ Monte Carlo run simulated **10,000 paths across 10 assets and 30 steps in 18.2 ms median**, a **3.74× speedup over serial C++**. A separate earlier run on the same workload size measured **1.67× over NumPy**. [Benchmark results and methodology](docs/benchmarks.md)
-
-| Command | What it checks |
-| --- | --- |
-| `make check test` | Lint and the Go, C++, and Python suites |
-| `make bootstrap && make demo` | PostgreSQL setup, loopback API, and durable worker |
-| `make test-integration` | Disposable PostgreSQL integration harness |
-| `make benchmark-quant` | Advanced quant fixture benchmarks |
-
-QuantForge is for research and paper portfolios. The baseline assumes long-only USD cash holdings and daily US-equity data. Historical coverage can introduce survivorship bias. Review [data-source permissions](docs/data-sources.md) before importing external data.
-
 ## Documentation
 
 | Area | Details |
@@ -153,3 +152,5 @@ QuantForge is for research and paper portfolios. The baseline assumes long-only 
 | Data and accounting | [Point-in-time ingestion](docs/market-data.md) · [Ledger and reconciliation](docs/accounting.md) · [Historical replay](docs/backtesting.md) |
 | Research and risk | [Evidence and thesis](docs/research.md) · [Scenarios and watchlist](docs/scenarios.md) · [Risk models](docs/financial-models.md) |
 | Advanced quant | [Allocation, valuation, and options](docs/advanced-quant.md) |
+
+QuantForge is for research and paper portfolios. Historical data coverage can introduce survivorship bias. Review [data-source permissions](docs/data-sources.md) before importing external data.
