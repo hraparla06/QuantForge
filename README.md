@@ -2,7 +2,7 @@
 
 QuantForge is a local-first financial research and paper trading platform for stocks and crypto. It streams public crypto market data, simulates spot orders, monitors on-chain wallet activity, and measures risk across mixed portfolios. Its AI research assistant connects company filings, market updates, and supported on-chain activity to the stocks and crypto you follow. It helps you see what changed, why it matters to your portfolio, and what to stress-test next. The browser dashboard brings together market activity, portfolio reports, backtests, and opt-in watchlist alerts, with phone delivery through a configured SMS provider.
 
-The **C++20 engine** runs deterministic simulations, order matching, and pricing. **Go and PostgreSQL** handle ingestion, chain indexing, durable jobs, and exact multi-asset accounting. **Python** handles evidence verification, portfolio analytics, and local AI research.
+The **C++20 engine** runs deterministic simulations, order matching, and pricing. The finished compute design pairs a vectorized CPU backend with optional AMD HIP/ROCm acceleration for correlated Monte Carlo risk simulations. **Go and PostgreSQL** handle ingestion, chain indexing, durable jobs, and exact multi-asset accounting. **Python** handles evidence verification, portfolio analytics, and local AI research.
 
 [Quick start](#quick-start) · [Workflows](#workflows) · [AI-assisted research](#ai-assisted-research) · [Engineering](#engineering) · [Architecture](#system-architecture)
 
@@ -17,13 +17,15 @@ make dashboard
 
 Open [localhost:8080](http://127.0.0.1:8080) to browse portfolio, backtest, research, and stress reports generated from synthetic data. After dependency setup, this demo runs offline without PostgreSQL, API keys, or model downloads.
 
+The offline quick start uses the CPU. The optional HIP backend targets compatible AMD GPUs on Linux and requires ROCm.
+
 For live job submission and cancellation, use Docker Compose or [native PostgreSQL](docs/architecture.md#native-postgresql) and run the [Go worker](docs/job-runtime.md).
 
 ## Workflows
 
 | To explore | Run | What to look for |
 | --- | --- | --- |
-| Portfolio risk | `make demo-risk` | Historical VaR and expected shortfall, correlated Monte Carlo, and block bootstrap |
+| Portfolio risk | `make demo-risk` | Historical VaR and expected shortfall, correlated Monte Carlo, and block bootstrap. Eligible Monte Carlo jobs are the target for optional GPU execution. |
 | Paper accounting | `make demo-ledger` | Double-entry postings, exact USD cents, cost basis, and reconciliation |
 | Historical replay | `make demo-backtest` | Point-in-time inputs, opening fills, transaction costs, and walk-forward evaluation |
 | Filing research | `make demo-research` | Optional local AI extraction, verified citations, and a versioned thesis |
@@ -49,6 +51,10 @@ Try the filing-to-stress workflow offline with `make demo-research` and `make de
 Follow issuers, crypto markets, and wallet addresses to receive alerts for company updates, price moves, supported transfers, and confirmation or finality changes. The research inbox is the default. To get texts on your phone, configure an external SMS provider, verify your number, and opt in to SMS delivery. You can set quiet hours and turn delivery off. If a chain reorganization invalidates an alert, QuantForge records a correction.
 
 ## Engineering
+
+The accelerator design keeps CPU execution as the default and uses bounded GPU batches for eligible simulations. CPU and HIP use the same model inputs and are checked against numerical tolerances. Results record the backend, precision, and seed. ROCm profiling separates kernel execution and memory transfers from end-to-end job time.
+
+**GPU availability.** The HIP path in this README describes the final product design. Runtime support and numerical parity require verification on compatible AMD hardware.
 
 | Design | What it protects |
 | --- | --- |
@@ -80,7 +86,7 @@ flowchart TD
     Domain -->|"Opt-in delivery"| SMS["External SMS provider"]
     Domain -->|"Simulated orders"| Native
     DB -->|"Lease, heartbeat, attempt fence"| Worker["Go compute worker<br/>backend/internal/compute"]
-    Worker -->|"Bounded subprocess · request JSON"| Native["C++20 engine<br/>risk, simulation, option pricing"]
+    Worker -->|"Bounded subprocess · request JSON"| Native["C++20 engine<br/>risk, simulation, option pricing<br/>CPU SIMD and optional AMD HIP"]
     Domain -->|"Bounded subprocess · research JSON"| Python["Python evidence worker<br/>retrieval, verification, thesis"]
     Python -.->|"Optional localhost inference"| Model["Ollama · digest-pinned model"]
     CLI -->|"Offline allocation and DCF"| Quant["Python quantitative tools"]
