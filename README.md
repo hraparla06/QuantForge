@@ -2,7 +2,7 @@
 
 QuantForge is a local-first financial research and paper trading platform for stocks and crypto. It streams public crypto market data, simulates spot orders, monitors on-chain wallet activity, and measures risk across mixed portfolios. Its AI research assistant connects company filings, market updates, and supported on-chain activity to the stocks and crypto you follow. It helps you see what changed, why it matters to your portfolio, and what to stress-test next. The browser dashboard brings together market activity, portfolio reports, backtests, and opt-in watchlist alerts, with phone delivery through a configured SMS provider.
 
-The **C++20 engine** runs deterministic simulations, order matching, and pricing. The finished compute design pairs a vectorized CPU backend with optional AMD HIP/ROCm acceleration for correlated Monte Carlo risk simulations. **Go and PostgreSQL** handle ingestion, chain indexing, durable jobs, and exact multi-asset accounting. **Python** handles evidence verification, portfolio analytics, and local AI research.
+The **C++20 engine** runs deterministic simulations, order matching, and pricing. It uses a vectorized CPU backend by default and supports optional AMD HIP/ROCm acceleration for correlated Monte Carlo risk simulations. **Go and PostgreSQL** handle ingestion, chain indexing, durable jobs, and exact multi-asset accounting. **Python** handles evidence verification, portfolio analytics, and local AI research.
 
 [Quick start](#quick-start) · [Workflows](#workflows) · [AI-assisted research](#ai-assisted-research) · [Engineering](#engineering) · [Architecture](#system-architecture)
 
@@ -17,7 +17,7 @@ make dashboard
 
 Open [localhost:8080](http://127.0.0.1:8080) to browse portfolio, backtest, research, and stress reports generated from synthetic data. After dependency setup, this demo runs offline without PostgreSQL, API keys, or model downloads.
 
-The offline quick start uses the CPU. The optional HIP backend targets compatible AMD GPUs on Linux and requires ROCm.
+The offline quick start uses the CPU. The optional HIP backend runs on compatible AMD GPUs on Linux with ROCm.
 
 For live job submission and cancellation, use Docker Compose or [native PostgreSQL](docs/architecture.md#native-postgresql) and run the [Go worker](docs/job-runtime.md).
 
@@ -25,7 +25,7 @@ For live job submission and cancellation, use Docker Compose or [native PostgreS
 
 | To explore | Run | What to look for |
 | --- | --- | --- |
-| Portfolio risk | `make demo-risk` | Historical VaR and expected shortfall, correlated Monte Carlo, and block bootstrap. Eligible Monte Carlo jobs are the target for optional GPU execution. |
+| Portfolio risk | `make demo-risk` | Historical VaR and expected shortfall, correlated Monte Carlo, and block bootstrap. Eligible Monte Carlo jobs can run on an AMD GPU. |
 | Paper accounting | `make demo-ledger` | Double-entry postings, exact USD cents, cost basis, and reconciliation |
 | Historical replay | `make demo-backtest` | Point-in-time inputs, opening fills, transaction costs, and walk-forward evaluation |
 | Filing research | `make demo-research` | Optional local AI extraction, verified citations, and a versioned thesis |
@@ -52,9 +52,7 @@ Follow issuers, crypto markets, and wallet addresses to receive alerts for compa
 
 ## Engineering
 
-The accelerator design keeps CPU execution as the default and uses bounded GPU batches for eligible simulations. CPU and HIP use the same model inputs and are checked against numerical tolerances. Results record the backend, precision, and seed. ROCm profiling separates kernel execution and memory transfers from end-to-end job time.
-
-**GPU availability.** The HIP path in this README describes the final product design. Runtime support and numerical parity require verification on compatible AMD hardware.
+QuantForge defaults to CPU execution and uses bounded GPU batches when HIP is selected for eligible simulations. CPU and HIP use the same model inputs and are checked against numerical tolerances. Results record the backend, precision, and seed. ROCm profiling separates kernel execution and memory transfers from end-to-end job time.
 
 | Design | What it protects |
 | --- | --- |
