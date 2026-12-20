@@ -1,6 +1,6 @@
 # QuantForge
 
-QuantForge is a local-first financial research and paper trading platform for stocks and crypto. It streams public crypto market data, simulates spot orders, monitors on-chain wallet activity, and measures risk across mixed portfolios. AI-assisted research links findings to filings, market data, and supported on-chain evidence. The browser dashboard brings together market activity, portfolio reports, backtests, and opt-in watchlist alerts, with phone delivery through a configured SMS provider.
+QuantForge is a local-first financial research and paper trading platform for stocks and crypto. It streams public crypto market data, simulates spot orders, monitors on-chain wallet activity, and measures risk across mixed portfolios. Its AI research assistant connects company filings, market updates, and supported on-chain activity to the stocks and crypto you follow. It helps you see what changed, why it matters to your portfolio, and what to stress-test next. The browser dashboard brings together market activity, portfolio reports, backtests, and opt-in watchlist alerts, with phone delivery through a configured SMS provider.
 
 The **C++20 engine** runs deterministic simulations, order matching, and pricing. **Go and PostgreSQL** handle ingestion, chain indexing, durable jobs, and exact multi-asset accounting. **Python** handles evidence verification, portfolio analytics, and local AI research.
 
@@ -38,11 +38,11 @@ Build the CLI with `make qfctl` for imports, job control, backtests, research, a
 
 ## AI-assisted research
 
-QuantForge retrieves filing evidence available as of the research date. An optional local language model running through Ollama proposes facts and citations. The Python research pipeline checks the cited text, values, units, and dates before adding a fact to a versioned thesis. It can abstain when evidence is missing or conflicting, and it falls back to lexical extraction if local inference is unavailable or its response is invalid.
+When a company cuts its outlook or a watched wallet makes a significant transfer, the AI research assistant summarizes what changed, cites the source, and shows which holdings or thesis assumptions it could affect. QuantForge checks the cited text, values, units, and dates and can abstain if the evidence is missing or conflicting. On-chain findings include the network and observation time or block reference so you can distinguish provisional activity from confirmed events.
 
-An analyst can use the thesis to confirm a bounded stress scenario. The C++20 engine then runs the baseline and stressed portfolio simulations with the same seed and reports how value at risk and expected shortfall change. Run `make demo-research` and `make demo-scenario` to see the workflow with offline fixtures. See the [research guide](docs/research.md#optional-ollama) to enable local inference.
+Review a proposed stress scenario and approve it before QuantForge runs it. The C++20 engine compares baseline and stressed portfolios using the same seed and reports changes in value at risk and expected shortfall. The research notebook keeps the evidence, assumptions, and results together.
 
-Research notebooks preserve thesis revisions and the source references behind findings. For digital assets, evidence includes the venue or network and the observation time or block reference, so later reviews can distinguish confirmed events from provisional activity.
+Try the filing-to-stress workflow offline with `make demo-research` and `make demo-scenario`. Local inference through Ollama is optional. QuantForge falls back to rule-based extraction if local inference is unavailable or returns an invalid response. See the [research guide](docs/research.md#optional-ollama) for setup.
 
 ## Watchlist alerts
 
