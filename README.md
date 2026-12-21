@@ -4,15 +4,15 @@ QuantForge is a local-first financial research and paper trading platform for st
 
 The **C++20 engine** runs deterministic simulations, order matching, and pricing. It uses a vectorized CPU backend by default and supports optional AMD HIP/ROCm acceleration for correlated Monte Carlo risk simulations. **Go and PostgreSQL** handle ingestion, chain indexing, durable jobs, and exact multi-asset accounting. **Python** handles evidence verification, portfolio analytics, and local AI research.
 
+### Product walkthrough
+
+[![Play the QuantForge product walkthrough](${path})](${url})
+
+[▶ Play the product walkthrough (0:46)](${url})
+
 ![Market workstation interface preview](docs/images/quantforge-terminal-markets.png)
 
 *Interface concept previews use illustrative data.*
-
-### Product walkthrough
-
-[▶ Play the product walkthrough](https://raw.githubusercontent.com/hraparla06/QuantForge/main/docs/videos/quantforge-walkthrough.gif)
-
-[Full-resolution MP4](docs/videos/quantforge-product-walkthrough.mp4)
 
 [View all seven interface previews](docs/images/README.md)
 
