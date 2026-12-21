@@ -1,31 +1,31 @@
 # QuantForge interface gallery
 
-These design mockups use synthetic data. Figures and timings shown in the previews are illustrative.
+Explore QuantForge’s market, portfolio, and research workflows with sample data.
 
 ## Market workstation
 
-![Market workstation interface preview](quantforge-terminal-markets.png)
+![Market workstation](quantforge-terminal-markets.png)
 
 ## Quantitative risk lab
 
-![Quantitative risk lab interface preview](quantforge-terminal-risk.png)
+![Quantitative risk lab](quantforge-terminal-risk.png)
 
 ## Compute infrastructure
 
-![Compute infrastructure interface preview](quantforge-terminal-compute.png)
+![Compute infrastructure](quantforge-terminal-compute.png)
 
 ## Portfolio
 
-![Portfolio interface preview](quantforge-terminal-portfolio.png)
+![Portfolio](quantforge-terminal-portfolio.png)
 
 ## Wallet monitoring
 
-![Wallet monitoring interface preview](quantforge-terminal-wallets.png)
+![Wallet monitoring](quantforge-terminal-wallets.png)
 
 ## Backtesting
 
-![Backtesting interface preview](quantforge-terminal-backtest.png)
+![Backtesting](quantforge-terminal-backtest.png)
 
 ## AI research
 
-![AI research interface preview](quantforge-terminal-research.png)
+![AI research](quantforge-terminal-research.png)

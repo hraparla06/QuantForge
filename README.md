@@ -10,11 +10,11 @@ The **C++20 engine** runs deterministic simulations, order matching, and pricing
 
 [▶ Play the product walkthrough (0:46)](https://cdn.jsdelivr.net/gh/hraparla06/QuantForge@d31b2f99e75fc2587617492c42944426c87e297f/docs/videos/quantforge-product-walkthrough.mp4)
 
-![Market workstation interface preview](docs/images/quantforge-terminal-markets.png)
+![Market workstation](docs/images/quantforge-terminal-markets.png)
 
-*Interface concept previews use illustrative data.*
+*The walkthrough and screenshots show paper trading and portfolio workflows with sample data.*
 
-[View all seven interface previews](docs/images/README.md)
+[View the interface gallery](docs/images/README.md)
 
 [Quick start](#quick-start) · [Workflows](#workflows) · [AI-assisted research](#ai-assisted-research) · [Engineering](#engineering) · [Architecture](#system-architecture)
 
@@ -50,7 +50,7 @@ For live job submission and cancellation, use Docker Compose or [native PostgreS
 
 Build the CLI with `make qfctl` for imports, job control, backtests, research, and replay.
 
-![Quantitative risk lab interface preview](docs/images/quantforge-terminal-risk.png)
+![Quantitative risk lab](docs/images/quantforge-terminal-risk.png)
 
 ## AI-assisted research
 
@@ -60,7 +60,7 @@ Review a proposed stress scenario and approve it before QuantForge runs it. The 
 
 Try the filing-to-stress workflow offline with `make demo-research` and `make demo-scenario`. Local inference through Ollama is optional. QuantForge falls back to rule-based extraction if local inference is unavailable or returns an invalid response. See the [research guide](docs/research.md#optional-ollama) for setup.
 
-[View the AI research interface preview](docs/images/README.md#ai-research)
+[View the AI research](docs/images/README.md#ai-research)
 
 ## Watchlist alerts
 
@@ -68,7 +68,7 @@ Follow issuers, crypto markets, and wallet addresses to receive alerts for compa
 
 ## Engineering
 
-![Compute infrastructure interface preview](docs/images/quantforge-terminal-compute.png)
+![Compute infrastructure](docs/images/quantforge-terminal-compute.png)
 
 QuantForge defaults to CPU execution and uses bounded GPU batches when HIP is selected for eligible simulations. CPU and HIP use the same model inputs and are checked against numerical tolerances. Results record the backend, precision, and seed. ROCm profiling separates kernel execution and memory transfers from end-to-end job time.
 
