@@ -4,6 +4,12 @@ QuantForge is a local-first financial research and paper trading platform for st
 
 The **C++20 engine** runs deterministic simulations, order matching, and pricing. It uses a vectorized CPU backend by default and supports optional AMD HIP/ROCm acceleration for correlated Monte Carlo risk simulations. **Go and PostgreSQL** handle ingestion, chain indexing, durable jobs, and exact multi-asset accounting. **Python** handles evidence verification, portfolio analytics, and local AI research.
 
+![Market workstation interface preview](docs/images/quantforge-terminal-markets.png)
+
+*Interface concept previews use illustrative data.*
+
+[View all seven interface previews](docs/images/README.md)
+
 [Quick start](#quick-start) · [Workflows](#workflows) · [AI-assisted research](#ai-assisted-research) · [Engineering](#engineering) · [Architecture](#system-architecture)
 
 ## Quick start
@@ -38,6 +44,8 @@ For live job submission and cancellation, use Docker Compose or [native PostgreS
 
 Build the CLI with `make qfctl` for imports, job control, backtests, research, and replay.
 
+![Quantitative risk lab interface preview](docs/images/quantforge-terminal-risk.png)
+
 ## AI-assisted research
 
 When a company cuts its outlook or a watched wallet makes a significant transfer, the AI research assistant summarizes what changed, cites the source, and shows which holdings or thesis assumptions it could affect. QuantForge checks the cited text, values, units, and dates and can abstain if the evidence is missing or conflicting. On-chain findings include the network and observation time or block reference so you can distinguish provisional activity from confirmed events.
@@ -46,11 +54,15 @@ Review a proposed stress scenario and approve it before QuantForge runs it. The 
 
 Try the filing-to-stress workflow offline with `make demo-research` and `make demo-scenario`. Local inference through Ollama is optional. QuantForge falls back to rule-based extraction if local inference is unavailable or returns an invalid response. See the [research guide](docs/research.md#optional-ollama) for setup.
 
+[View the AI research interface preview](docs/images/README.md#ai-research)
+
 ## Watchlist alerts
 
 Follow issuers, crypto markets, and wallet addresses to receive alerts for company updates, price moves, supported transfers, and confirmation or finality changes. The research inbox is the default. To get texts on your phone, configure an external SMS provider, verify your number, and opt in to SMS delivery. You can set quiet hours and turn delivery off. If a chain reorganization invalidates an alert, QuantForge records a correction.
 
 ## Engineering
+
+![Compute infrastructure interface preview](docs/images/quantforge-terminal-compute.png)
 
 QuantForge defaults to CPU execution and uses bounded GPU batches when HIP is selected for eligible simulations. CPU and HIP use the same model inputs and are checked against numerical tolerances. Results record the backend, precision, and seed. ROCm profiling separates kernel execution and memory transfers from end-to-end job time.
 
