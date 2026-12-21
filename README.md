@@ -8,6 +8,8 @@ The **C++20 engine** runs deterministic simulations, order matching, and pricing
 
 *Interface concept previews use illustrative data.*
 
+[Watch the product walkthrough (interface preview)](docs/videos/quantforge-product-walkthrough.mp4)
+
 [View all seven interface previews](docs/images/README.md)
 
 [Quick start](#quick-start) · [Workflows](#workflows) · [AI-assisted research](#ai-assisted-research) · [Engineering](#engineering) · [Architecture](#system-architecture)
