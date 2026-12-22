@@ -6,9 +6,9 @@ The **C++20 engine** runs deterministic simulations, order matching, and pricing
 
 ### Product walkthrough
 
-[![Play the QuantForge product walkthrough](docs/videos/quantforge-walkthrough-poster.png)](https://cdn.jsdelivr.net/gh/hraparla06/QuantForge@c2f147176ecc69ba94ae016a569a3df465259c20/docs/videos/quantforge-product-walkthrough.mp4)
+[![Play the QuantForge product walkthrough](docs/videos/quantforge-walkthrough-poster.png)](https://cdn.jsdelivr.net/gh/hraparla06/QuantForge@bd1a6e5993056de55bba48a00a68dc379b83d713/docs/videos/quantforge-product-walkthrough.mp4)
 
-[▶ Play the product walkthrough (0:46)](https://cdn.jsdelivr.net/gh/hraparla06/QuantForge@c2f147176ecc69ba94ae016a569a3df465259c20/docs/videos/quantforge-product-walkthrough.mp4)
+[▶ Play the product walkthrough (0:46)](https://cdn.jsdelivr.net/gh/hraparla06/QuantForge@bd1a6e5993056de55bba48a00a68dc379b83d713/docs/videos/quantforge-product-walkthrough.mp4)
 
 ![Market workstation](docs/images/quantforge-terminal-markets.png)
 
